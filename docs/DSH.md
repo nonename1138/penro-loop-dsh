@@ -1,0 +1,55 @@
+# Penro Loop 桌面版使用说明
+
+适用于 DeepSeek Harness `0.3.0-rc.2`，版本 `1.1.0-dsh.2`。核心取自用户提供的 `ebea307`。界面和配置通信参考社区适配版，来源和改动见包内 NOTICE。
+
+## 如何使用
+
+1. 在输入框下方查看 Penro 状态。点击可展开本会话的节省量、缓存命中率和整理次数。首次收到模型用量前，暂时没有占用数据。
+2. 打开会话面板中的 **Penro Loop**。概览显示用量和当前策略。记录列出最近的摘要、转存和回查。档案可按关键字、历史版本或转存文件查阅原文。诊断显示连接和运行状态。
+3. 在 **设置 → Penro Loop** 调整默认策略、提醒参数、工具转存和可选价格。单独指定过策略的会话保留自己的选择。价格单位是每百万 Token 的美元数，依次为未缓存输入、缓存命中、输出。金额只是估算，未知模型未配置价格时不显示金额。缓存命中单价须大于零且不高于未缓存输入价。
+4. 只想临时暂停时，在面板选择 **冻结**。这会暂停新提醒、转存和摘要，保留已有摘要和原生压缩。恢复时选择 **恢复运行**。
+
+| 命令 | 作用 |
+| --- | --- |
+| `/penro status` | 查看本会话状态 |
+| `/penro panel on` 或 `/penro panel off` | 展开或收起会话面板内容 |
+| `/penro freeze` 或 `/penro unfreeze` | 暂停或恢复 |
+| `/penro preset latest` | 使用默认策略 |
+| `/penro preset paper-v1` | 使用论文冻结策略 |
+| `/penro preset experimental` | 主动开启实验策略 |
+| `/compact` | 使用 DSH 本身的手动压缩 |
+
+## 什么情况下会整理
+
+Penro 按实际用量、缓存成本、重读和预计后续工作计算整理是否划算。长工具输出达到条件时自动转存，保留预览。满足摘要条件时它会提示当前模型，由当前模型决定跳过或自行撰写摘要。没有额外的 Penro 摘要模型。DSH 仍掌管原生压缩、切换模型和溢出重试，这些操作可按宿主配置调用模型。
+
+面板以最近一次输入量除以 Penro 决策用的输入预算来显示占用率。默认预算参考当前模型窗口、输出预留和该版宿主的自动压缩阈值，因此它与旁边 DSH 显示的完整窗口占用率可能不同。手动指定的可用窗口只影响 Penro。已有会话按宿主历史恢复统计，重启后重新学习短期状态。分叉的已有请求费用归父会话。切换策略保留历史和用量，重新学习策略参数。
+
+## 查原文与退出
+
+打开 **会话面板 → Penro Loop → 档案**，点开一个摘要，再选 **原始来源** 下的某条记录。长内容可以翻页。面板查阅不会向会话发送消息。模型也能用 `penro_context` 的 `find` 查当前组，`recover` 按组 ID 取回原始消息，`read` 按转存文件名读全文。长结果按返回的 offset 继续。`replace` 需单独执行，保留最近的用户请求、宿主指令和记忆上下文。空值代表从当前视图移除旧内容。历史仍保存在本机。
+
+默认本地档案位于 `DSH_HOME/penro-loop/ebea307/<会话 ID>`。不要把这里的原文、日志和备份分享给他人。Windows 权限继承自父目录。分叉依据会话已继承的事件重建，只复制来源和内容可核实的转存文件。缺少原文件或校验记录时，旧文件名保留，不能拿别的文件代替。没有自动清理或永久删除操作。
+
+停用前建议等面板不再显示等待同步。在插件管理中停用或移除 Penro Loop 即可。已提交的摘要继续生效，DSH 日志和本地档案保留。重新启用同一版本后可继续回查。
+
+## 安装与验证
+
+本补丁仅提供离线候选包，不会替你更新现有安装。升级前先停写并备份。迁移时把交付包中的 `penro-loop` 文件夹完整解压到长期保留的本地目录，在同版本 DSH 中安装这个本地插件目录。若 DSH 建立本地链接，请保留该目录。无需升级宿主。相同包名的其他分支应先核对来源和档案位置，避免混装。
+
+开发验证使用 Node.js 22.18 以上版本和 Python 3.10 以上版本。源码目录中执行 `npm ci --ignore-scripts`、`npm run build`、`npm run typecheck`、`npm test`、`npm run verify:paper` 和 `npm run verify:latest`。在该版 DSH 桌面环境中执行 `npm run verify:desktop` 可使用真实宿主和离线脚本响应检查工具、重启、分叉及压缩，无需提供模型密钥。
+
+**Message identity on DSH rc.2.** The host may commit two messages with the
+same message ID, even with identical text. Penro keeps the first legacy ID
+and identifies later independent occurrences by their immutable event
+sequence within this session. Replaying the same event does not add a group.
+A host tool-call ID remains a separate idempotency key for the same immutable
+tool operation. Do not reuse it for a different operation.
+
+Current-group browsing and edits are refused if the host projection cannot
+be matched to events without guessing. In particular, an existing pre-v2
+archive with edits or a pending outbox and already-ambiguous events is not
+automatically migrated. Keep that archive and the original DSH session log.
+Use a fresh archive root to reconstruct what the host log still proves; this
+cannot recover unrecorded local-only artifacts or retroactively correct an
+old host edit. Opening a correct new archive needs no special setup.

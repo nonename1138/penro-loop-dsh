@@ -1,0 +1,302 @@
+// Offline integration check. Run with python -B scripts/run-desktop.py after building.
+// Only the model and the source of the synthetic tool output are scripted.
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+assert.ok(process.env.DSH_INSTALL_DIR && process.versions.electron, 'Use scripts/run-desktop.py in Desktop');
+const host = createRequire(resolve(process.env.DSH_INSTALL_DIR, 'package.json'));
+const load = name => host(`@deepseek-ai/dsh-${name}`);
+const { Context } = host('@deepseek-ai/cordis');
+const { LlmAdapter, CONTEXT_WINDOW_EXCEEDED_CODE, createUserMessage } = load('llm');
+const { validateSessionLog } = load('session-store');
+const manifest = host('./package.json');
+assert.equal(manifest.name, '@deepseek-ai/dsh');
+assert.equal(manifest.version, '0.3.0-rc.2');
+const plugin = await import('penro-loop');
+assert.equal(plugin.name, 'penro-loop');
+assert.equal(typeof plugin.Config?.['~standard']?.validate, 'function');
+const root = mkdtempSync(join(tmpdir(), 'penro-check-'));
+const storageRoot = join(root, 'archives');
+const sessionId = randomUUID();
+const agentOptions = { provider: 'offline', model: 'scripted' };
+const text = value => ({ type: 'text', text: value });
+const content = message => message.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
+const call = (id, args, name = 'penro_context') => ({ type: 'tool-call', id, name, arguments: JSON.stringify(args) });
+const evidence = `original-${randomUUID()}`;
+const latest = `keep-${randomUUID()}`;
+const toolEvidence = `tool-${randomUUID()}`;
+const payload = 'synthetic tool output\n'.repeat(100) + toolEvidence + '\n' + 'more synthetic data\n'.repeat(11000);
+const overflow = Symbol('provider-confirmed overflow');
+const validate = async session => validateSessionLog(session.header, await session.readEvents(), session.inheritedEventCount);
+
+class Scripted extends LlmAdapter {
+  replies = [];
+  requests = [];
+  async resolveModel(provider, id) {
+    return { provider, id, name: id, context: { contextWindow: id === 'narrow' ? 112000 : 256000 } };
+  }
+  async *stream(request) {
+    request.signal?.throwIfAborted();
+    this.requests.push(request);
+    const next = this.replies.shift();
+    assert.ok(next, `Unexpected request ${request.purpose ?? 'conversation'}`);
+    if (next === overflow) {
+      const failure = { code: CONTEXT_WINDOW_EXCEEDED_CODE, message: 'Synthetic overflow for checkpoint recovery' };
+      yield { type: 'finish', reason: { kind: 'error', failure } };
+      return;
+    }
+    const block = typeof next === 'function' ? next(request) : next;
+    const isTool = block.type === 'tool-call';
+    yield { type: 'block-start', index: 0, blockType: block.type };
+    yield isTool
+      ? { type: 'tool-call-delta', index: 0, id: block.id, name: block.name, argumentsDelta: block.arguments }
+      : { type: 'text-delta', index: 0, text: block.text };
+    yield { type: 'block-end', index: 0, block };
+    yield { type: 'usage', usage: { inputTokens: 1000, cacheReadTokens: 9000, cacheWriteTokens: 500, outputTokens: 200 } };
+    yield { type: 'finish', reason: { kind: isTool ? 'tool-calls' : 'stop' } };
+  }
+}
+
+async function run(mode, check, id = sessionId) {
+  const ctx = new Context();
+  const model = new Scripted();
+  const errors = [];
+  let handle;
+  try {
+    for (const name of ['typert-registry', 'session-store', 'session-data-persisted', 'session-projection',
+      'system-prompt', 'tools', 'tool-registry-native', 'commands', 'llm', 'agent', 'agent-loop', 'token-meter',
+      'compaction-basic', 'command-compact']) {
+      const pkg = load(name);
+      await ctx.plugin(pkg.default ?? pkg);
+    }
+    await ctx.plugin(load('session-persistence-jsonl'), { root: join(root, 'sessions') });
+    ctx.llm.registerAdapter(['offline'], model);
+    ctx.on('agent/error', event => { errors.push(event.error); });
+    ctx.tools.register({
+      name: 'synthetic_output', host: 'independent', description: 'Return the local test fixture.',
+      parameters: { type: 'object', properties: {} },
+      output: { schema: { type: 'string' }, render: (_, value) => [text(value)] },
+      execute: async () => payload,
+    });
+    if (mode !== 'removed') {
+      await ctx.plugin(plugin, { root: storageRoot });
+    }
+    await new Promise(resolve => setImmediate(resolve));
+    handle = mode === 'create'
+      ? await ctx.agents.create({ sessionId: id, agentOptions, meta: { cwd: root } })
+      : await ctx.agents.resume({ resumeSessionId: id, agentOptions });
+    const { agent } = handle;
+    const { session } = agent;
+    assert.equal(ctx.sessions.get(id), session);
+    assert.equal(!!ctx.tools.get('penro_context', agent), mode !== 'removed');
+    assert.equal(!!ctx.commands.find(agent, 'penro'), mode !== 'removed');
+    const command = async line => {
+      const { result } = await ctx.commands.execute(agent, line, [], AbortSignal.timeout(10000));
+      assert.equal(result.kind, 'success', result.text);
+      return result.text;
+    };
+    const drive = async (agent, prompt, ...replies) => {
+      const { session } = agent;
+      const start = session.seq;
+      model.replies.push(...replies);
+      agent.followup(createUserMessage({ source: { kind: 'user' }, content: [text(prompt)] }));
+      await agent.whenIdle();
+      if (errors.length) throw errors[0];
+      const events = await session.readEvents(start);
+      for (const event of events) {
+        if (event.type === 'tool/result' && event.data.message.isError) assert.fail(content(event.data.message).slice(0, 600));
+      }
+      const end = events.findLast(e => e.type === 'turn/end');
+      assert.equal(end?.data.reason.kind, 'completed', JSON.stringify(end?.data));
+      assert.equal(model.replies.length, 0, 'Agent stopped before completing the requested tool chain');
+      await validate(session);
+      return model.requests.at(-1).messages;
+    };
+    await validate(session);
+    await check({ ctx, session, agent, command, ask: drive.bind(null, agent), drive, model });
+    await validate(session);
+  } finally {
+    try { await handle?.dispose(); } finally { await ctx.fiber.dispose(); }
+  }
+}
+
+const summary = 'Parsed and checked the synthetic records.';
+const includes = (messages, needle) => messages.some(message => content(message).includes(needle));
+async function browse(ctx, id, request) {
+  const result = await ctx.penroDashboard.browse(id, request);
+  assert.equal(result.ok, true, result.message);
+  assert.equal(result.kind, request.kind);
+  return result;
+}
+async function recover(ask, groupId, file) {
+  const messages = await ask('Read both pieces of archived evidence.',
+    call('recover-original', { action: 'recover', id: groupId }),
+    call('read-output', { action: 'read', id: file, offset: payload.indexOf(toolEvidence) }), text('Recovered both.'));
+  assert.ok(content(messages.find(m => m.toolCallId === 'recover-original')).includes(evidence));
+  assert.ok(content(messages.find(m => m.toolCallId === 'read-output')).includes(toolEvidence));
+}
+let saved;
+let groupId;
+let file;
+try {
+  console.log(`DSH ${manifest.version}, Electron ${process.versions.electron}, Node ${process.versions.node}, offline adapter`);
+  await run('create', async ({ ctx, session, command, ask, model, drive }) => {
+    assert.ok(ctx.typert.getPackage('penro-loop', 'host'));
+    const initial = await ctx.penroDashboard.read(sessionId);
+    assert.equal(initial.preset, 'latest');
+    assert.equal(initial.frozen, false);
+    await assert.rejects(ctx.penroDashboard.read(randomUUID()));
+    const first = await ask(`Inspect the records. ${'record '.repeat(250)} ${evidence} ${'record '.repeat(500)}`,
+      call('fixture', {}, 'synthetic_output'), text('Records inspected.'));
+    assert.ok(model.requests[0].tools.some(t => t.name === 'penro_context'));
+    const preview = content(first.find(m => m.toolCallId === 'fixture'));
+    assert.ok(preview.length < payload.length && !preview.includes(toolEvidence), 'Expected an offload preview');
+    file = preview.match(/\bt\d+\.txt\b/)?.[0];
+    assert.ok(file, 'No offload reference');
+    assert.equal(readFileSync(join(storageRoot, sessionId, 'tool-out', file), 'utf8'), payload);
+    const next = await ask(latest, call('lookup', { action: 'find', queries: ['Inspect the records.'] }), request => {
+      const hits = content(request.messages.find(m => m.toolCallId === 'lookup'));
+      const id = hits.match(/^r\d{6,}/m)?.[0];
+      assert.ok(id, hits);
+      return call('edit', { action: 'replace', changes: [{ start_id: id, text: summary }] });
+    }, text('Ready to continue.'));
+    assert.ok(includes(next, summary) && includes(next, latest), 'Model did not receive the summary and current request');
+    assert.ok(!includes(next, evidence), 'Original still in model input');
+    assert.ok((await session.readEvents()).some(e => e.type === 'user/message' && content(e.data).includes(evidence)));
+    assert.ok(readFileSync(join(storageRoot, sessionId, 'history.txt'), 'utf8').includes(evidence));
+    assert.equal(model.requests.filter(r => r.purpose === 'compaction').length, 0);
+    const status = await ctx.penroDashboard.read(sessionId);
+    assert.equal(status.input, 10500, 'Count disjoint DSH input, cache-read and cache-write usage');
+    assert.equal(status.counters.localCompactions, 1);
+    assert.equal(status.counters.offloads, 1);
+    assert.equal(status.counters.nativeCompactions, 0);
+    const groups = await browse(ctx, sessionId, { kind: 'groups' });
+    groupId = groups.items.find(g => g.text?.includes(summary))?.id;
+    assert.match(groupId, /^x\d+$/);
+    const detail = await browse(ctx, sessionId, { kind: 'group', id: groupId });
+    assert.ok(detail.group.sources.length > 0);
+    const files = await browse(ctx, sessionId, { kind: 'offloads' });
+    assert.ok(files.items.some(item => item.id === file));
+    const page = await browse(ctx, sessionId, { kind: 'offload', id: file });
+    assert.ok(page.offload.nextOffset > 0 && page.offload.content.includes(toolEvidence));
+    assert.equal((await ctx.penroDashboard.browse(sessionId, { kind: 'offload', id: '../invalid.txt' })).ok, false);
+    console.log('PASS Typert, usage, native tool dispatch, offload, find, replace, source archive and latest request');
+    const at = session.seq - 1;
+    const afterCut = `private-to-parent-${randomUUID()}`;
+    await ask(afterCut, text('Parent-only response.'));
+    const childId = randomUUID();
+    const data = await session.readonlyView().fork(childId, { at, meta: { parentSession: sessionId, origin: 'subagent' } });
+    const child = await ctx.agents.createFromData(data, { mode: 'create', agentOptions });
+    try {
+      assert.equal(child.agent.session.inheritedEventCount, at + 1);
+      assert.equal((await ctx.penroDashboard.read(childId)).requests, 0, 'Inherited requests belong to the parent');
+      const childInput = await drive(child.agent, 'Resume child.', text('Checked fork.'));
+      assert.ok(includes(childInput, summary) && !includes(childInput, afterCut));
+      assert.equal(readFileSync(join(storageRoot, childId, 'tool-out', file), 'utf8'), payload);
+      const childHistory = readFileSync(join(storageRoot, childId, 'history.txt'), 'utf8');
+      assert.ok(childHistory.includes(evidence) && !childHistory.includes(afterCut));
+      await recover(drive.bind(null, child.agent), groupId, file);
+    } finally { await child.dispose(); }
+    await command('/penro freeze');
+    saved = session.deriveMessages();
+    console.log('PASS fork-local recovery of archived evidence and tool output, parent tail excluded');
+  });
+  await run('resume', async ({ ctx, session, command, ask }) => {
+    assert.deepEqual(session.deriveMessages(), saved);
+    assert.equal((await ctx.penroDashboard.read(sessionId)).frozen, true);
+    const replayed = await ctx.penroDashboard.read(sessionId);
+    assert.equal(replayed.counters.localCompactions, 1);
+    assert.equal(replayed.counters.offloads, 1);
+    await command('/penro status');
+    await command('/penro unfreeze');
+    assert.equal((await ctx.penroDashboard.read(sessionId)).frozen, false);
+    for (const frozen of [true, false]) {
+      const result = await ctx.penroDashboard.control(sessionId, { action: 'set-frozen', frozen });
+      assert.equal(result.ok, true, result.message);
+      assert.equal((await ctx.penroDashboard.read(sessionId)).frozen, frozen);
+    }
+    await recover(ask, groupId, file);
+    saved = session.deriveMessages();
+    console.log('PASS persisted replay, commands, dashboard controls, recovery after a fresh Cordis startup');
+  });
+  await run('removed', async ({ session, ask }) => {
+    assert.deepEqual(session.deriveMessages(), saved);
+    const next = await ask('Continue after disabling Penro.', text('Continued.'));
+    assert.ok(includes(next, summary) && includes(next, latest));
+    console.log('PASS native continuation from stored log without Penro');
+  });
+  await run('create', async ({ ctx, session, ask, model }) => {
+    await ask('Historical rows. '.repeat(900), text('Read old data.'));
+    const recovered = await ask(latest, overflow, text('Host condensed the old rows.'), text('Resumed after overflow.'));
+    assert.equal(model.requests.filter(r => r.purpose === 'compaction').length, 1);
+    assert.ok(includes(recovered, latest) && includes(recovered, 'Host condensed the old rows.'));
+    assert.equal(recovered.filter(m => m.source?.kind === 'compact-checkpoint').length, 1);
+    const events = await session.readEvents();
+    assert.equal(events.filter(e => e.type === 'compaction/end' && !e.data.error).length, 1);
+    const next = await ask('Continue with the checkpoint.', text('Continued.'));
+    assert.equal(next.filter(m => m.source?.kind === 'compact-checkpoint').length, 1);
+    assert.equal((await ctx.penroDashboard.read(session.id)).counters.nativeCompactions, 1);
+    console.log('PASS host overflow fallback, single checkpoint, retry, Penro synchronization');
+  }, randomUUID());
+  await run('create', async ({ ctx, session, command, ask, model }) => {
+    await ask('Earlier task. '.repeat(800), text('Work completed.'));
+    await ask(latest, text('Current task retained.'));
+    model.replies.push(text('Manual checkpoint.'));
+    await command('/compact');
+    const messages = await ask('Check the manual checkpoint.', text('Done.'));
+    assert.equal(model.requests.filter(r => r.purpose === 'compaction').length, 1);
+    assert.equal(messages.filter(m => m.source?.kind === 'compact-checkpoint').length, 1);
+    assert.equal((await ctx.penroDashboard.read(session.id)).counters.nativeCompactions, 1);
+    console.log('PASS manual /compact, native checkpoint preserved once');
+  }, randomUUID());
+  await run('create', async ({ ctx, session, agent, ask, model }) => {
+    for (let turn = 0; turn < 4; turn++) {
+      await ask(`Earlier work ${turn}. ` + 'line of data. '.repeat(5500), text('Recorded.'));
+    }
+    assert.equal(model.requests.filter(r => r.purpose === 'compaction').length, 0);
+    agent.model.select({ provider: 'offline', model: 'narrow' });
+    const result = await ask(latest, text('Prior work for the smaller model.'), text('Resumed on narrow.'));
+    assert.equal(session.requestHeader().config.model, 'narrow');
+    assert.ok(includes(result, latest));
+    assert.equal(result.filter(m => m.source?.kind === 'compact-checkpoint').length, 1);
+    assert.equal(model.requests.filter(r => r.purpose === 'compaction').length, 1);
+    const status = await ctx.penroDashboard.read(session.id);
+    assert.equal(status.model, 'narrow');
+    assert.equal(status.counters.nativeCompactions, 1);
+    assert.equal(status.counters.localCompactions, 0);
+    console.log('PASS smaller model switch, one native summary, current prompt and route retained');
+  }, randomUUID());
+  await run('create', async ({ ctx, session, ask }) => {
+    const marker = `memory-${randomUUID()}`;
+    const addMemory = ctx.on('agent/pre-step', async (_, next) => {
+      const decision = await next();
+      if (decision.kind !== 'enter') return decision;
+      return { ...decision, messages: [...decision.messages, createUserMessage({
+        source: { kind: 'stillwater-memory-context', form: 'recall' }, content: [text(marker)],
+      })] };
+    }, { prepend: true });
+    try { await ask('Earlier work. '.repeat(320), text('Early answer.')); } finally { await addMemory(); }
+    await ask('Second item.', text('Second answer.'));
+    const groups = await browse(ctx, session.id, { kind: 'groups' });
+    const start = groups.items.find(g => g.text?.includes('Earlier work.'));
+    const end = groups.items.find(g => g.text?.includes('Early answer.'));
+    assert.ok(start && end && start.id !== end.id);
+    const after = await ask(latest, call('anchor-edit', { action: 'replace', changes: [
+      { start_id: start.id, end_id: end.id, text: 'Earlier work complete.' },
+    ] }), text('Continued.'));
+    assert.ok(includes(after, latest) && includes(after, 'Earlier work complete.'));
+    assert.equal(after.filter(m => content(m).includes(marker)).length, 1);
+    assert.ok(!readFileSync(join(storageRoot, session.id, 'history.txt'), 'utf8').includes(marker));
+    assert.deepEqual(await ctx.penroSettings.get(), {});
+    const controlled = await ctx.penroDashboard.control(session.id, { action: 'set-preset', preset: 'paper-v1' });
+    assert.ok(controlled.ok);
+    assert.equal((await ctx.penroDashboard.read(session.id)).preset, 'paper-v1');
+    console.log('PASS Stillwater-format protected message across an edit, private settings and session policy');
+  }, randomUUID());
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}

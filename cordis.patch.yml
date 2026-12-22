@@ -1,0 +1,5 @@
+# DeepSeek Harness (dsh) bundle layer for Penro Loop.
+- insert:
+    - id: penro-loop
+      name: penro-loop
+      config: {}

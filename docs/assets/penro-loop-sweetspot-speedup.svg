@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" width="1600" height="760" font-family="Arial, Helvetica, sans-serif">
+<title>Cross-Window 145Q Scaling and Running Time</title>
+<rect width="1600" height="760" fill="#FFFFFF"/>
+<text x="32" y="46" font-family="Georgia, serif" font-size="33" fill="#142B40">Cross-window 145Q scaling &amp; running time</text>
+<text x="1568" y="44" font-size="19" fill="#475569" text-anchor="end">Relative cost within each window · Native = 100%</text>
+<line x1="32" y1="64" x2="1568" y2="64" stroke="#D4DEE5" stroke-width="2"/>
+<rect x="32" y="84" width="34" height="34" rx="5" fill="#142B40"/>
+<text x="49" y="109" font-size="21" font-weight="700" fill="white" text-anchor="middle">A</text>
+<text x="78" y="109" font-size="23" font-weight="700" fill="#142B40">145Q score &amp; cost across 128K / 272K / 1M</text>
+<rect x="836" y="84" width="34" height="34" rx="5" fill="#142B40"/>
+<text x="853" y="109" font-size="21" font-weight="700" fill="white" text-anchor="middle">B</text>
+<text x="882" y="109" font-size="23" font-weight="700" fill="#142B40">Cumulative hours (128K &amp; 272K pairs)</text>
+<line x1="36" y1="138" x2="64" y2="138" stroke="#0F766E" stroke-width="3.6"/>
+<circle cx="50" cy="138" r="4.5" fill="#0F766E"/>
+<text x="72" y="144" font-size="16" font-weight="700" fill="#142B40">Penro Loop</text>
+<line x1="196" y1="138" x2="224" y2="138" stroke="#6D28D9" stroke-width="3.6" stroke-dasharray="2,4"/>
+<circle cx="210" cy="138" r="4.5" fill="#6D28D9"/>
+<text x="232" y="144" font-size="16" font-weight="700" fill="#142B40">Penro-Base</text>
+<line x1="356" y1="138" x2="384" y2="138" stroke="#B45309" stroke-width="3.6" stroke-dasharray="8,4"/>
+<circle cx="370" cy="138" r="4.5" fill="#B45309"/>
+<text x="392" y="144" font-size="16" font-weight="700" fill="#142B40">Billion Context</text>
+<line x1="542" y1="138" x2="570" y2="138" stroke="#475569" stroke-width="3.6" stroke-dasharray="6,4"/>
+<circle cx="556" cy="138" r="4.5" fill="#475569"/>
+<text x="578" y="144" font-size="16" font-weight="700" fill="#142B40">Native</text>
+<rect x="32" y="160" width="772" height="280" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+<text x="52" y="190" font-size="18.5" font-weight="700" fill="#142B40">Sol 6.1 · LongDS 145Q (correct / 145 &amp; relative cost)</text>
+<line x1="94" y1="382.4" x2="778" y2="382.4" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="82" y="387.4" font-size="15" fill="#475569" text-anchor="end">75</text>
+<line x1="94" y1="347.2" x2="778" y2="347.2" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="82" y="352.2" font-size="15" fill="#475569" text-anchor="end">85</text>
+<line x1="94" y1="312.0" x2="778" y2="312.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="82" y="317.0" font-size="15" fill="#475569" text-anchor="end">95</text>
+<line x1="94" y1="276.9" x2="778" y2="276.9" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="82" y="281.9" font-size="15" fill="#475569" text-anchor="end">105</text>
+<line x1="94" y1="241.7" x2="778" y2="241.7" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="82" y="246.7" font-size="15" fill="#475569" text-anchor="end">115</text>
+<rect x="367.0" y="210" width="138" height="190" rx="6" fill="#E6F4F1" opacity="0.88"/>
+<text x="436.0" y="228" font-size="13.5" font-weight="700" fill="#0F766E" text-anchor="middle">272K peak</text>
+<text x="172.0" y="426" font-size="16" font-weight="700" fill="#142B40" text-anchor="middle">128K</text>
+<text x="436.0" y="426" font-size="16" font-weight="700" fill="#142B40" text-anchor="middle">272K</text>
+<text x="700.0" y="426" font-size="16" font-weight="700" fill="#142B40" text-anchor="middle">1M</text>
+<path d="M172.0,343.7 L436.0,308.5 L700.0,329.6" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="6,4"/>
+<circle cx="172.0" cy="343.7" r="5.0" fill="#475569" stroke="white" stroke-width="1.8"/>
+<circle cx="436.0" cy="308.5" r="5.0" fill="#475569" stroke="white" stroke-width="1.8"/>
+<circle cx="700.0" cy="329.6" r="5.0" fill="#475569" stroke="white" stroke-width="1.8"/>
+<path d="M172.0,375.4 L436.0,375.4 L700.0,336.7" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="8,4"/>
+<circle cx="172.0" cy="375.4" r="5.0" fill="#B45309" stroke="white" stroke-width="1.8"/>
+<circle cx="436.0" cy="375.4" r="5.0" fill="#B45309" stroke="white" stroke-width="1.8"/>
+<circle cx="700.0" cy="336.7" r="5.0" fill="#B45309" stroke="white" stroke-width="1.8"/>
+<path d="M172.0,290.9 L436.0,333.1 L700.0,290.9" fill="none" stroke="#6D28D9" stroke-width="2.5" stroke-dasharray="2,4"/>
+<circle cx="172.0" cy="290.9" r="5.0" fill="#6D28D9" stroke="white" stroke-width="1.8"/>
+<circle cx="436.0" cy="333.1" r="5.0" fill="#6D28D9" stroke="white" stroke-width="1.8"/>
+<circle cx="700.0" cy="290.9" r="5.0" fill="#6D28D9" stroke="white" stroke-width="1.8"/>
+<path d="M172.0,294.4 L436.0,269.8 L700.0,276.9" fill="none" stroke="#0F766E" stroke-width="3.8"/>
+<circle cx="172.0" cy="294.4" r="6.8" fill="#0F766E" stroke="white" stroke-width="1.8"/>
+<circle cx="436.0" cy="269.8" r="6.8" fill="#0F766E" stroke="white" stroke-width="1.8"/>
+<circle cx="700.0" cy="276.9" r="6.8" fill="#0F766E" stroke="white" stroke-width="1.8"/>
+<text x="172.0" y="317.4" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">100 (17%)</text>
+<text x="172.0" y="364.7" font-size="14.5" font-weight="600" fill="#475569" text-anchor="middle">86 (100%)</text>
+<text x="436.0" y="255.8" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">107 (22%)</text>
+<text x="436.0" y="294.5" font-size="14.5" font-weight="600" fill="#475569" text-anchor="middle">96 (100%)</text>
+<text x="700.0" y="262.9" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">105 (14%)</text>
+<text x="700.0" y="315.6" font-size="14.5" font-weight="600" fill="#475569" text-anchor="middle">90 (100%)</text>
+<rect x="32" y="456" width="772" height="280" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+<text x="52" y="486" font-size="18.5" font-weight="700" fill="#142B40">Flash · LongDS 145Q (correct / 145 &amp; relative cost)</text>
+<line x1="94" y1="657.3" x2="778" y2="657.3" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="82" y="662.3" font-size="15" fill="#475569" text-anchor="end">35</text>
+<line x1="94" y1="622.1" x2="778" y2="622.1" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="82" y="627.1" font-size="15" fill="#475569" text-anchor="end">45</text>
+<line x1="94" y1="586.9" x2="778" y2="586.9" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="82" y="591.9" font-size="15" fill="#475569" text-anchor="end">55</text>
+<line x1="94" y1="551.7" x2="778" y2="551.7" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="82" y="556.7" font-size="15" fill="#475569" text-anchor="end">65</text>
+<rect x="367.0" y="506" width="138" height="190" rx="6" fill="#E6F4F1" opacity="0.88"/>
+<text x="436.0" y="524" font-size="13.5" font-weight="700" fill="#0F766E" text-anchor="middle">272K peak</text>
+<text x="172.0" y="722" font-size="16" font-weight="700" fill="#142B40" text-anchor="middle">128K</text>
+<text x="436.0" y="722" font-size="16" font-weight="700" fill="#142B40" text-anchor="middle">272K</text>
+<text x="700.0" y="722" font-size="16" font-weight="700" fill="#142B40" text-anchor="middle">1M</text>
+<path d="M172.0,565.8 L436.0,583.4 L700.0,548.2" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="6,4"/>
+<circle cx="172.0" cy="565.8" r="5.0" fill="#475569" stroke="white" stroke-width="1.8"/>
+<circle cx="436.0" cy="583.4" r="5.0" fill="#475569" stroke="white" stroke-width="1.8"/>
+<circle cx="700.0" cy="548.2" r="5.0" fill="#475569" stroke="white" stroke-width="1.8"/>
+<path d="M172.0,615.1 L436.0,586.9 L700.0,604.5" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="8,4"/>
+<circle cx="172.0" cy="615.1" r="5.0" fill="#B45309" stroke="white" stroke-width="1.8"/>
+<circle cx="436.0" cy="586.9" r="5.0" fill="#B45309" stroke="white" stroke-width="1.8"/>
+<circle cx="700.0" cy="604.5" r="5.0" fill="#B45309" stroke="white" stroke-width="1.8"/>
+<path d="M172.0,650.3 L436.0,622.1 L700.0,636.2" fill="none" stroke="#6D28D9" stroke-width="2.5" stroke-dasharray="2,4"/>
+<circle cx="172.0" cy="650.3" r="5.0" fill="#6D28D9" stroke="white" stroke-width="1.8"/>
+<circle cx="436.0" cy="622.1" r="5.0" fill="#6D28D9" stroke="white" stroke-width="1.8"/>
+<circle cx="700.0" cy="636.2" r="5.0" fill="#6D28D9" stroke="white" stroke-width="1.8"/>
+<path d="M172.0,643.2 L436.0,569.3 L700.0,632.7" fill="none" stroke="#0F766E" stroke-width="3.8"/>
+<circle cx="172.0" cy="643.2" r="6.8" fill="#0F766E" stroke="white" stroke-width="1.8"/>
+<circle cx="436.0" cy="569.3" r="6.8" fill="#0F766E" stroke="white" stroke-width="1.8"/>
+<circle cx="700.0" cy="632.7" r="6.8" fill="#0F766E" stroke="white" stroke-width="1.8"/>
+<text x="172.0" y="669.2" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">39 (49%)</text>
+<text x="172.0" y="551.8" font-size="14.5" font-weight="600" fill="#475569" text-anchor="middle">61 (100%)</text>
+<text x="436.0" y="555.3" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">60 (37%)</text>
+<text x="436.0" y="607.4" font-size="14.5" font-weight="600" fill="#475569" text-anchor="middle">56 (100%)</text>
+<text x="700.0" y="663" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">42 (64%)</text>
+<text x="700.0" y="534.2" font-size="14.5" font-weight="600" fill="#475569" text-anchor="middle">66 (100%)</text>
+<rect x="836" y="130" width="732" height="606" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+<rect x="860" y="152" width="20" height="15" rx="3" fill="#475569" opacity="0.75"/>
+<text x="888" y="165" font-size="16.5" font-weight="700" fill="#142B40">Native</text>
+<rect x="1052" y="152" width="20" height="15" rx="3" fill="#0F766E"/>
+<text x="1080" y="165" font-size="16.5" font-weight="700" fill="#142B40">Penro Loop</text>
+<text x="1546" y="165" font-size="15" fill="#475569" text-anchor="end">Lower is faster</text>
+<line x1="1040.0" y1="186" x2="1040.0" y2="692" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="1040.0" y="718" font-size="15" fill="#475569" text-anchor="middle">0 h</text>
+<line x1="1125.5" y1="186" x2="1125.5" y2="692" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="1125.5" y="718" font-size="15" fill="#475569" text-anchor="middle">5 h</text>
+<line x1="1211.0" y1="186" x2="1211.0" y2="692" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="1211.0" y="718" font-size="15" fill="#475569" text-anchor="middle">10 h</text>
+<line x1="1296.5" y1="186" x2="1296.5" y2="692" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="1296.5" y="718" font-size="15" fill="#475569" text-anchor="middle">15 h</text>
+<line x1="1382.0" y1="186" x2="1382.0" y2="692" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="1382.0" y="718" font-size="15" fill="#475569" text-anchor="middle">20 h</text>
+<text x="1024" y="230" font-size="16.5" font-weight="700" fill="#142B40" text-anchor="end">Sol 6.1 · 128K</text>
+<text x="1024" y="252" font-size="14" fill="#475569" text-anchor="end">4.6M vs 0.64M out</text>
+<rect x="1040" y="208" width="334.3" height="24" rx="4" fill="#475569" opacity="0.75"/>
+<text x="1382.3" y="226" font-size="15.5" font-weight="600" fill="#475569">19.5 h</text>
+<rect x="1040" y="238" width="71.7" height="24" rx="4" fill="#0F766E"/>
+<text x="1119.7" y="256" font-size="15.5" font-weight="700" fill="#0F766E">4.2 h</text>
+<rect x="1434" y="219" width="116" height="34" rx="17" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1492" y="241" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">4.7× faster</text>
+<text x="1024" y="328" font-size="16.5" font-weight="700" fill="#142B40" text-anchor="end">Sol 6.1 · 272K</text>
+<text x="1024" y="350" font-size="14" fill="#475569" text-anchor="end">2.6M vs 0.57M out</text>
+<rect x="1040" y="306" width="288.4" height="24" rx="4" fill="#475569" opacity="0.75"/>
+<text x="1336.4" y="324" font-size="15.5" font-weight="600" fill="#475569">16.9 h</text>
+<rect x="1040" y="336" width="64.2" height="24" rx="4" fill="#0F766E"/>
+<text x="1112.2" y="354" font-size="15.5" font-weight="700" fill="#0F766E">3.8 h</text>
+<rect x="1434" y="317" width="116" height="34" rx="17" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1492" y="339" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">4.5× faster</text>
+<text x="1024" y="426" font-size="16.5" font-weight="700" fill="#142B40" text-anchor="end">Astra · 128K</text>
+<text x="1024" y="448" font-size="14" fill="#475569" text-anchor="end">2.4M vs 0.54M out</text>
+<rect x="1040" y="404" width="160.0" height="24" rx="4" fill="#475569" opacity="0.75"/>
+<text x="1208.0" y="422" font-size="15.5" font-weight="600" fill="#475569">9.4 h</text>
+<rect x="1040" y="434" width="51.8" height="24" rx="4" fill="#0F766E"/>
+<text x="1099.8" y="452" font-size="15.5" font-weight="700" fill="#0F766E">3.0 h</text>
+<rect x="1434" y="415" width="116" height="34" rx="17" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1492" y="437" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">3.1× faster</text>
+<text x="1024" y="524" font-size="16.5" font-weight="700" fill="#142B40" text-anchor="end">Flash · 272K</text>
+<text x="1024" y="546" font-size="14" fill="#475569" text-anchor="end">#1 in 272K (4 methods)</text>
+<rect x="1040" y="502" width="59.6" height="24" rx="4" fill="#475569" opacity="0.75"/>
+<text x="1107.6" y="520" font-size="15.5" font-weight="600" fill="#475569">3.5 h</text>
+<rect x="1040" y="532" width="32.9" height="24" rx="4" fill="#0F766E"/>
+<text x="1080.9" y="550" font-size="15.5" font-weight="700" fill="#0F766E">1.9 h</text>
+<rect x="1434" y="513" width="116" height="34" rx="17" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1492" y="535" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">1.8× faster</text>
+<text x="1024" y="622" font-size="16.5" font-weight="700" fill="#142B40" text-anchor="end">Flash · 128K</text>
+<text x="1024" y="644" font-size="14" fill="#475569" text-anchor="end">Longer wall time</text>
+<rect x="1040" y="600" width="57.8" height="24" rx="4" fill="#475569" opacity="0.75"/>
+<text x="1105.8" y="618" font-size="15.5" font-weight="600" fill="#475569">3.4 h</text>
+<rect x="1040" y="630" width="60.5" height="24" rx="4" fill="#0F766E"/>
+<text x="1108.5" y="648" font-size="15.5" font-weight="700" fill="#0F766E">3.5 h</text>
+<rect x="1434" y="611" width="116" height="34" rx="17" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1492" y="633" font-size="15.5" font-weight="700" fill="#0F766E" text-anchor="middle">5% slower</text>
+</svg>

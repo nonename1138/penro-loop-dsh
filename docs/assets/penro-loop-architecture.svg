@@ -1,0 +1,285 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" width="1600" height="940" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" fill="#142B40" stroke-linejoin="round" stroke-linecap="round">
+<title id="title">Penro Loop — The Endless Ascent Inside a Finite Context Window</title>
+<desc id="desc">A closed staircase stays within a fixed window as three layers of archived turns widen below it. The amber landing leads to a single turn. The same task model can keep, fold or recall. Valid folds archive verbatim spans and compact the next context. Invalid folds leave the list intact. Summary A expands through provenance and a line index to line 124, appended beside the locked question.</desc>
+<defs>
+  <linearGradient id="ground" x2="0" y2="1">
+    <stop stop-color="#F1F8F8"/><stop offset="1" stop-color="#E3F0F0"/>
+  </linearGradient>
+  <linearGradient id="glass">
+    <stop stop-color="#B6C9D4"/><stop offset=".44" stop-color="white"/><stop offset="1" stop-color="#C2D5DE"/>
+  </linearGradient>
+</defs>
+<rect width="1600" height="940" fill="white"/>
+<rect x="28" y="645" width="1544" height="270" fill="url(#ground)"/>
+<path d="M560 110V630" stroke="#C9D9DD" stroke-width="1.5" stroke-dasharray="4 8"/>
+<g id="archive-projections">
+  <g fill="#65C6B6" fill-opacity=".10" stroke="#81C8BB" stroke-width="1.5">
+    <path d="M158 724L208 446 322 440 413 724 464 779 515 834H56L107 779Z"/>
+    <path d="M615 798L854 276H1042L1380 798"/>
+  </g>
+  <g fill="#61C4B2" fill-opacity=".115">
+    <path d="M233 458L295 452 366 724 440 834H132L206 724Z"/>
+    <path d="M887 276H1015L1310 798H686Z"/>
+  </g>
+  <path d="M264 488L286 875" stroke="#91CEC3" stroke-width="1.2"/>
+</g>
+<path d="M28 645H1572" stroke="#83B6B3" stroke-width="1.8"/>
+<text x="38" y="51" font-size="15" fill="#0F766E" font-weight="700" text-anchor="start" letter-spacing="1.8">A. CONCEPTUAL METAPHOR</text>
+<text x="38" y="91" font-size="24" fill="#142B40" font-weight="700" text-anchor="start">Finite Window, Endless Ascent</text>
+<path d="M38 114H524" fill="none" stroke="#ECF1F6" stroke-width="2" />
+<text x="596" y="51" font-size="15" fill="#0F766E" font-weight="700" text-anchor="start" letter-spacing="1.8">B. ONE-TURN MECHANISM</text>
+<text x="596" y="91" font-size="24" fill="#142B40" font-weight="700" text-anchor="start">Cache-Economic Folding &amp; On-Demand Expansion</text>
+<path d="M596 114H1562" fill="none" stroke="#ECF1F6" stroke-width="2" />
+<g id="bounded-ascent">
+<text x="256" y="159" font-size="21" fill="#0F766E" font-weight="700" text-anchor="middle">Logical Infinite Ascent</text>
+<text x="131" y="255" font-size="17" fill="#142B40" font-weight="700" text-anchor="middle">Turn 1</text>
+<path d="M164,235 L212.36864547570525,208.3138507720247" fill="none" stroke="#0F766E" stroke-width="2.5" />
+<path d="M222,203 215.026,213.13 209.712,203.498Z" fill="#0F766E" stroke="#0F766E" stroke-width="0.7" />
+<text x="268" y="195" font-size="17" fill="#142B40" font-weight="700" text-anchor="middle">Turn 20</text>
+<path d="M316,203 L376.91901337981966,229.5984424616114" fill="none" stroke="#0F766E" stroke-width="2.5" />
+<path d="M387,234 374.718,234.639 379.12,224.558Z" fill="#0F766E" stroke="#0F766E" stroke-width="0.7" />
+<text x="435" y="255" font-size="17" fill="#142B40" font-weight="700" text-anchor="middle">Turn 100+</text>
+<path d="M74 232H63V493H74 M58 232H68 M58 493H68" fill="none" stroke="#475569" stroke-width="1.7" />
+<text x="41" y="363" font-size="17" fill="#475569" font-weight="700" text-anchor="middle" transform="rotate(-90 41 363)">Finite Physical Window W</text>
+<path d="M312,259 264,286 264,319 312,292Z" fill="#102339" stroke="#102339" stroke-width="1.15" />
+<path d="M264,286 216,259 216,292 264,319Z" fill="#274A62" stroke="#102339" stroke-width="1.15" />
+<path d="M216,259 264,232 312,259 264,286Z" fill="#142B40" stroke="#102339" stroke-width="1.25" />
+<path d="M264,286 248,295 248,328 264,319Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M248,295 200,268 200,301 248,328Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M200,268 216,259 264,286 248,295Z" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.25" />
+<path d="M248,298 232,307 232,340 248,331Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M232,307 184,280 184,313 232,340Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M184,280 200,271 248,298 232,307Z" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.25" />
+<path d="M232,310 216,319 216,352 232,343Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M216,319 168,292 168,325 216,352Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M168,292 184,283 232,310 216,319Z" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.25" />
+<path d="M216,322 200,331 200,364 216,355Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M200,331 152,304 152,337 200,364Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M152,304 168,295 216,322 200,331Z" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.25" />
+<path d="M200,334 184,343 184,376 200,367Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M184,343 136,316 136,349 184,376Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M136,316 152,307 200,334 184,343Z" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.25" />
+<path d="M264,283 280,292 280,325 264,316Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M280,292 328,265 328,298 280,325Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M264,283 280,292 328,265 312,256Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M280,289 296,298 296,331 280,322Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M296,298 344,271 344,304 296,331Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M280,289 296,298 344,271 328,262Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M296,295 312,304 312,337 296,328Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M312,304 360,277 360,310 312,337Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M296,295 312,304 360,277 344,268Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M312,301 328,310 328,343 312,334Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M328,310 376,283 376,316 328,343Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M312,301 328,310 376,283 360,274Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M328,307 344,316 344,349 328,340Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M344,316 392,289 392,322 344,349Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M328,307 344,316 392,289 376,280Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M344,313 360,322 360,355 344,346Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M360,322 408,295 408,328 360,355Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M344,313 360,322 408,295 392,286Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M360,319 376,328 376,361 360,352Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M376,328 424,301 424,334 376,361Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M360,319 376,328 424,301 408,292Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M376,325 392,334 392,367 376,358Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M392,334 440,307 440,340 392,367Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M376,325 392,334 440,307 424,298Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M392,331 408,340 408,373 392,364Z" fill="#F4BC72" stroke="#AD6D34" stroke-width="1.15" />
+<path d="M408,340 456,313 456,346 408,373Z" fill="#D9974D" stroke="#AD6D34" stroke-width="1.15" />
+<path d="M392,331 408,340 456,313 440,304Z" fill="#FFD99B" stroke="#AD6D34" stroke-width="1.25" />
+<path d="M408,337 424,346 424,379 408,370Z" fill="#F4BC72" stroke="#AD6D34" stroke-width="1.15" />
+<path d="M424,346 472,319 472,352 424,379Z" fill="#D9974D" stroke="#AD6D34" stroke-width="1.15" />
+<path d="M408,337 424,346 472,319 456,310Z" fill="#FFD99B" stroke="#AD6D34" stroke-width="1.25" />
+<path d="M184,346 136,373 136,406 184,379Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M136,373 88,346 88,379 136,406Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M88,346 136,319 184,346 136,373Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.25" />
+<path d="M520,346 472,373 472,406 520,379Z" fill="#F4BC72" stroke="#AD6D34" stroke-width="1.15" />
+<path d="M472,373 424,346 424,379 472,406Z" fill="#D9974D" stroke="#AD6D34" stroke-width="1.15" />
+<path d="M424,346 472,319 520,346 472,373Z" fill="#FFD99B" stroke="#AD6D34" stroke-width="1.25" />
+<path d="M152,382 136,373 136,406 152,415Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M200,355 152,382 152,415 200,388Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M152,382 136,373 184,346 200,355Z" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.25" />
+<path d="M168,394 152,385 152,418 168,427Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M216,367 168,394 168,427 216,400Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M168,394 152,385 200,358 216,367Z" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.25" />
+<path d="M184,406 168,397 168,430 184,439Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M232,379 184,406 184,439 232,412Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M184,406 168,397 216,370 232,379Z" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.25" />
+<path d="M200,418 184,409 184,442 200,451Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M248,391 200,418 200,451 248,424Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M200,418 184,409 232,382 248,391Z" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.25" />
+<path d="M216,430 200,421 200,454 216,463Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M264,403 216,430 216,463 264,436Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M216,430 200,421 248,394 264,403Z" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.25" />
+<path d="M408,352 456,379 456,412 408,385Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M456,379 472,370 472,403 456,412Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M424,343 408,352 456,379 472,370Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M392,358 440,385 440,418 392,391Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M440,385 456,376 456,409 440,418Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M408,349 392,358 440,385 456,376Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M376,364 424,391 424,424 376,397Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M424,391 440,382 440,415 424,424Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M392,355 376,364 424,391 440,382Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M360,370 408,397 408,430 360,403Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M408,397 424,388 424,421 408,430Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M376,361 360,370 408,397 424,388Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M344,376 392,403 392,436 344,409Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M392,403 408,394 408,427 392,436Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M360,367 344,376 392,403 408,394Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M328,382 376,409 376,442 328,415Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M376,409 392,400 392,433 376,442Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M344,373 328,382 376,409 392,400Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M312,388 360,415 360,448 312,421Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M360,415 376,406 376,439 360,448Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M328,379 312,388 360,415 376,406Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M296,394 344,421 344,454 296,427Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M344,421 360,412 360,445 344,454Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M312,385 296,394 344,421 360,412Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M280,400 328,427 328,460 280,433Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M328,427 344,418 344,451 328,460Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M296,391 280,400 328,427 344,418Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M264,406 312,433 312,466 264,439Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M312,433 328,424 328,457 312,466Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M280,397 264,406 312,433 328,424Z" fill="#DBF3EE" stroke="#0F766E" stroke-width="1.25" />
+<path d="M312,433 264,460 264,493 312,466Z" fill="#7BBEB5" stroke="#0F766E" stroke-width="1.15" />
+<path d="M264,460 216,433 216,466 264,493Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.15" />
+<path d="M216,433 264,406 312,433 264,460Z" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.25" />
+<path d="M460,426 L375.2862103535584,458.10206765549367" fill="none" stroke="#0F766E" stroke-width="2.5" />
+<path d="M365,462 373.337,452.959 377.235,463.245Z" fill="#0F766E" stroke="#0F766E" stroke-width="0.7" />
+<path d="M192,478 L127.78553695366882,429.6192401705724" fill="none" stroke="#0F766E" stroke-width="2.5" />
+<path d="M119,423 131.095,425.226 124.476,434.012Z" fill="#0F766E" stroke="#0F766E" stroke-width="0.7" />
+</g>
+<g id="zoom-bridge" fill="#965419">
+  <path d="M472 346C552 319 505 150 575 150" stroke="#BE762E" stroke-width="2.6" fill="none"/>
+  <circle cx="472" cy="346" r="5" stroke="white" stroke-width="2"/>
+  <path d="M587 150L574 144V156Z" fill="#BE762E"/>
+  <text x="512" y="185" text-anchor="end" font-size="16" font-weight="700">One turn, zoomed in →</text>
+</g>
+<g id="active-context">
+<text x="596" y="153" font-size="16" fill="#142B40" font-weight="700" text-anchor="start" letter-spacing="1.3">ACTIVE CONTEXT LIST C</text>
+<text x="818" y="158" font-size="14" font-weight="700" fill="#142B40"><tspan y="158">t</tspan></text>
+<text x="596" y="198" font-size="15" fill="#0F766E" font-weight="700" text-anchor="start" letter-spacing="1">CACHED PREFIX</text>
+<path d="M596 209H1042" fill="none" stroke="#0F766E" stroke-width="2" />
+<text x="1090" y="198" font-size="15" fill="#AD6D34" font-weight="700" text-anchor="start" letter-spacing="1">RECOMPUTED SUFFIX</text>
+<path d="M1090 209H1482" fill="none" stroke="#AD6D34" stroke-width="2" />
+<rect x="596" y="221" width="120" height="55" rx="6" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.5" />
+<text x="656.0" y="254" font-size="16" fill="#142B40" font-weight="700" text-anchor="middle">Sys [pinned]</text>
+<rect x="740" y="221" width="96" height="55" rx="6" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.5" />
+<text x="788.0" y="254" font-size="16" fill="#142B40" font-weight="700" text-anchor="middle">User Q1</text>
+<rect x="859" y="216" width="188" height="55" rx="6" fill="#D5EFEA" stroke="#0F766E" stroke-width="1.2" />
+<rect x="854" y="221" width="188" height="55" rx="6" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.5" />
+<text x="948" y="245" font-size="15.5" fill="#142B40" font-weight="700" text-anchor="middle">Summary A (L2 dir)</text>
+<text x="948" y="264" font-size="13.5" fill="#475569" font-weight="400" text-anchor="middle">2 L1 dirs · 11 spans</text>
+<rect x="1090" y="221" width="89" height="55" rx="6" fill="#FDF2E4" stroke="#AD6D34" stroke-width="1.5" />
+<text x="1134.5" y="254" font-size="16" fill="#142B40" font-weight="700" text-anchor="middle">User Q2</text>
+<rect x="1202" y="221" width="135" height="55" rx="6" fill="#FDF2E4" stroke="#AD6D34" stroke-width="1.5" />
+<text x="1269.5" y="254" font-size="16" fill="#142B40" font-weight="700" text-anchor="middle">Verbose Spans</text>
+<rect x="1360" y="221" width="122" height="55" rx="6" fill="#FDF2E4" stroke="#AD6D34" stroke-width="1.5" />
+<text x="1421.0" y="245" font-size="16" fill="#142B40" font-weight="700" text-anchor="middle">User Q3</text>
+<text x="1421" y="264" font-size="14" fill="#475569" font-weight="400" text-anchor="middle">[locked]</text>
+<path d="M720,249 L729.0,249.0" fill="none" stroke="#0F766E" stroke-width="1.6" />
+<path d="M736,249 729,252.5 729,245.5Z" fill="#0F766E" stroke="#0F766E" stroke-width="0.7" />
+<path d="M840,249 L843.0,249.0" fill="none" stroke="#0F766E" stroke-width="1.6" />
+<path d="M850,249 843,252.5 843,245.5Z" fill="#0F766E" stroke="#0F766E" stroke-width="0.7" />
+<path d="M1183,249 L1191.0,249.0" fill="none" stroke="#AD6D34" stroke-width="1.6" />
+<path d="M1198,249 1191,252.5 1191,245.5Z" fill="#AD6D34" stroke="#AD6D34" stroke-width="0.7" />
+<path d="M1341,249 L1349.0,249.0" fill="none" stroke="#AD6D34" stroke-width="1.6" />
+<path d="M1356,249 1349,252.5 1349,245.5Z" fill="#AD6D34" stroke="#AD6D34" stroke-width="0.7" />
+<rect x="1061" y="168" width="10" height="124" rx="5" fill="url(#glass)" stroke="#94ACBC" stroke-width="1" />
+<path d="M1066 175V286" fill="none" stroke="white" stroke-width="3" />
+<text x="1066" y="153" font-size="16" fill="#475569" font-weight="700" text-anchor="middle">KV Cache Breakpoint</text>
+</g>
+<g id="decision">
+<rect x="596" y="355" width="323" height="174" rx="11" fill="white" stroke="#0F766E" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="757" y="389" font-size="19" fill="#0F766E" font-weight="700" text-anchor="middle">Cache-Economic Advisory</text>
+<text x="757" y="418" font-size="19" fill="#142B40" font-weight="400" text-anchor="middle">R ≥ C̃  &amp;  M · Δ ≥ C̃</text>
+<path d="M619 440H896" fill="none" stroke="#B8E6DD" stroke-width="1.5" />
+<text x="757" y="472" font-size="18" fill="#142B40" font-weight="700" text-anchor="middle">Transient Phase Map</text>
+<text x="757" y="500" font-size="15" fill="#475569" font-weight="400" text-anchor="middle">stripped next turn · no lookup call</text>
+<path d="M920,442 L946.0,442.0" fill="none" stroke="#0F766E" stroke-width="2.6" />
+<path d="M957,442 946,447.5 946,436.5Z" fill="#0F766E" stroke="#0F766E" stroke-width="0.7" />
+<rect x="958" y="385" width="201" height="114" rx="11" fill="#142B40" />
+<text x="1058" y="433" font-size="20" fill="white" font-weight="700" text-anchor="middle">Same Task Model</text>
+<text x="1058" y="463" font-size="17" fill="#B8E6DD" font-weight="400" text-anchor="middle">Keep · Fold · Recall</text>
+<path d="M1160,442 L1210.0,442.0" fill="none" stroke="#475569" stroke-width="2.5" />
+<path d="M1221,442 1210,447.5 1210,436.5Z" fill="#475569" stroke="#475569" stroke-width="0.7" />
+<rect x="1168" y="409" width="45" height="24" rx="4" fill="white" />
+<text x="1190" y="427" font-size="16" fill="#475569" font-weight="700" text-anchor="middle">Fold</text>
+<path d="M1269,277 L1269.0,361.0" fill="none" stroke="#475569" stroke-width="2" />
+<path d="M1269,371 1264,361 1274,361Z" fill="#475569" stroke="#475569" stroke-width="0.7" />
+<rect x="1222" y="372" width="260" height="140" rx="11" fill="#ECF1F6" stroke="#475569" stroke-width="1.6" />
+<text x="1352" y="410" font-size="20" fill="#142B40" font-weight="700" text-anchor="middle">Fail-Closed Commit</text>
+<path d="M1245 428H1459" fill="none" stroke="#BCCAD6" stroke-width="1.5" />
+<text x="1352" y="458" font-size="17" fill="#475569" font-weight="400" text-anchor="middle">valid → compact Turn t+1</text>
+<text x="1352" y="485" font-size="17" fill="#475569" font-weight="400" text-anchor="middle">invalid → intact</text>
+<path d="M1232 513H1306L1279 551V568H1259V551Z" fill="#ECF1F6" stroke="#475569" stroke-width="1.7"/>
+<path d="M1269 568V705" stroke="#475569" stroke-width="2.5"/>
+<path d="M1269 718L1263 705H1275Z" fill="#475569"/>
+<text x="1286" y="604" font-size="17" font-weight="700" fill="#475569">Archive verbatim</text>
+</g>
+<g id="disk-archive">
+<text x="926" y="686" text-anchor="middle" fill="#0F766E" font-size="18" font-weight="700" letter-spacing="1.4">EXPANDING LOSSLESS DISK ARCHIVE A</text>
+<text x="1131" y="691" font-size="14" font-weight="700" fill="#0F766E"><tspan y="691">t</tspan></text>
+<g id="archived-turns" text-anchor="middle" font-size="17" font-weight="700">
+  <g stroke="#459B90" stroke-width="1.5">
+    <rect x="158" y="724" width="255" height="43" rx="6" fill="#F8FDFC"/>
+    <rect x="107" y="779" width="357" height="43" rx="6" fill="#DDF4EF"/>
+    <rect x="56" y="834" width="459" height="43" rx="6" fill="#B8E6DD"/>
+  </g>
+  <text x="286" y="752">Turns 1–20</text>
+  <text x="286" y="807">Turns 21–60</text>
+  <text x="286" y="862">Turns 61–100+ · <tspan font-weight="400">lossless depth grows below</tspan></text>
+</g>
+<!-- Explicit multi-level directory expansion link from Summary A (L2 dir) to Provenance Catalog G_t -->
+<path d="M948 276 V312 H578 V744 H605" fill="none" stroke="#0F766E" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M614,744 604,749 604,739Z" fill="#0F766E" stroke="#0F766E" stroke-width="0.7" />
+<rect x="691" y="300" width="132" height="23" rx="11.5" fill="white" stroke="#0F766E" stroke-width="1.2" />
+<text x="757" y="316" font-size="12.5" fill="#0F766E" font-weight="700" text-anchor="middle">Expand directory</text>
+<rect x="615" y="720" width="253" height="158" rx="9" fill="white" stroke="#B8E6DD" stroke-width="1.5" />
+<!-- Level 2 root -->
+<rect x="675" y="732" width="132" height="24" rx="5" fill="#B8E6DD" stroke="#0F766E" stroke-width="1.4" />
+<text x="741" y="748.5" font-size="12.5" fill="#142B40" font-weight="700" text-anchor="middle">[L2] Summary A</text>
+<!-- L2 -> L1 tree edges -->
+<path d="M741 756 V765 H682 V774 M741 765 H800 V774" fill="none" stroke="#0F766E" stroke-width="1.6" />
+<!-- Level 1 nodes -->
+<rect x="628" y="774" width="108" height="22" rx="4" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.2" />
+<text x="682" y="789" font-size="11.5" fill="#142B40" font-weight="700" text-anchor="middle">[L1-a] Ph 1–2</text>
+<rect x="746" y="774" width="108" height="22" rx="4" fill="#E5F4F1" stroke="#0F766E" stroke-width="1.2" />
+<text x="800" y="789" font-size="11.5" fill="#142B40" font-weight="700" text-anchor="middle">[L1-b] Ph 3–4</text>
+<!-- L1 -> L0 raw span tree edges -->
+<path d="M682 796 V805 H664 V814 M800 796 V805 H747 V814 M800 805 H824 V814" fill="none" stroke="#0F766E" stroke-width="1.4" />
+<!-- Level 0 raw span leaves -->
+<rect x="628" y="814" width="72" height="20" rx="4" fill="#F8FDFC" stroke="#81C8BB" stroke-width="1.1" />
+<text x="664" y="828" font-size="11" fill="#475569" font-weight="600" text-anchor="middle">s1..s5</text>
+<rect x="714" y="814" width="66" height="20" rx="4" fill="#F8FDFC" stroke="#81C8BB" stroke-width="1.1" />
+<text x="747" y="828" font-size="11" fill="#475569" font-weight="600" text-anchor="middle">s6..s8</text>
+<rect x="792" y="814" width="64" height="20" rx="4" fill="#0F766E" />
+<text x="824" y="828" font-size="11" fill="white" font-weight="700" text-anchor="middle">s9..s11</text>
+<!-- Catalog label -->
+<text x="741" y="855" font-size="14.5" fill="#142B40" font-weight="700" text-anchor="middle">Provenance Catalog G<tspan dy="3" font-size="11">t</tspan></text>
+<text x="741" y="871" font-size="11.5" fill="#475569" font-weight="400" text-anchor="middle">(44 edits · 732 spans)</text>
+<!-- Direct link from active leaf s9..s11 to Index -->
+<path d="M856,824 L899.0,824.0" fill="none" stroke="#0F766E" stroke-width="2.5" />
+<path d="M909,824 899,829 899,819Z" fill="#0F766E" stroke="#0F766E" stroke-width="0.7" />
+<rect x="917" y="754" width="190" height="94" rx="9" fill="white" stroke="#B8E6DD" stroke-width="1.5" />
+<text x="1012" y="790" font-size="18" fill="#0F766E" font-weight="700" text-anchor="middle">Index:</text>
+<text x="1012" y="822" font-size="19" fill="#142B40" font-weight="700" text-anchor="middle">Lines 88–158</text>
+<path d="M1115,801 L1138.0,801.0" fill="none" stroke="#0F766E" stroke-width="2.5" />
+<path d="M1148,801 1138,806 1138,796Z" fill="#0F766E" stroke="#0F766E" stroke-width="0.7" />
+<rect x="1160" y="731" width="300" height="148" rx="7" fill="#B8E6DD" stroke="#0F766E" stroke-width="1" />
+<rect x="1154" y="724" width="300" height="148" rx="7" fill="white" stroke="#0F766E" stroke-width="1.6" />
+<path d="M1178 745h218" fill="none" stroke="#C6D2DB" stroke-width="4" />
+<path d="M1178 759h155" fill="none" stroke="#C6D2DB" stroke-width="4" />
+<path d="M1178 842h182" fill="none" stroke="#C6D2DB" stroke-width="4" />
+<path d="M1178 856h242" fill="none" stroke="#C6D2DB" stroke-width="4" />
+<rect x="1167" y="778" width="274" height="46" rx="5" fill="#B8E6DD" />
+<text x="1304" y="808" font-size="20" fill="#142B40" font-weight="700" text-anchor="middle">Line 124 · 1,898 orders</text>
+</g>
+<g id="exact-recall">
+<path d="M1441 801H1534Q1552 801 1552 783V267Q1552 249 1534 249H1508" fill="none" stroke="#0F766E" stroke-width="2.8" stroke-dasharray="9 7"/>
+<path d="M1497,249 1510,242 1510,256Z" fill="#0F766E" stroke="#0F766E" stroke-width="1" />
+<circle cx="1482" cy="249" r="14" fill="#0F766E" stroke="white" stroke-width="2"/>
+<path d="M1476 249H1488 M1482 243V255" fill="none" stroke="white" stroke-width="2.6" />
+<text x="1518" y="533" font-size="18" fill="#0F766E" font-weight="700" text-anchor="middle" transform="rotate(-90 1518 533)">On-Demand Recall</text>
+<text x="1540" y="533" font-size="16" fill="#475569" font-weight="400" text-anchor="middle" transform="rotate(-90 1540 533)">Append exact lines</text>
+</g>
+</svg>

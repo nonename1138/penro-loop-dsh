@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Penro Loop · Context management",
+    "description": "Give the current model timely context advice based on capacity and cache cost. Inspect records, recover sources or pause in the session panel. Archives stay local and committed summaries survive deactivation."
+  }
+}

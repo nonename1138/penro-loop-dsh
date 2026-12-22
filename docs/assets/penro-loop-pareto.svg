@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="879" viewBox="0 0 1600 879" role="img" aria-labelledby="title desc"><title id="title">Cost and quality</title><desc id="desc">Four panels. Higher scores and lower costs are preferred. Rings mark non-dominated methods within each benchmark and model. Each horizontal scale shows log relative cost.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="46" font-family="Georgia,'Times New Roman',serif" font-size="41" font-weight="400" fill="#142B40" text-anchor="start">Cost and quality</text>
+<path d="M20 70L1580 70" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="357" y="45" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#0F766E" text-anchor="start">↖ Better</text>
+<circle cx="561" cy="34" r="13" fill="#475569" stroke="#FFFFFF" stroke-width="1.8"/>
+<text x="586" y="45" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="500" fill="#475569" text-anchor="start">Native</text>
+<path d="M734 17.099999999999998l15.6 29.9h-31.2Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#B45309" stroke-dasharray="none"/>
+<text x="759" y="45" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="500" fill="#B45309" text-anchor="start">Billion Context</text>
+<path d="M1028 17.49l15.34 16.51l-15.34 16.51l-15.34 -16.51Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#6D28D9" stroke-dasharray="none"/>
+<text x="1053" y="45" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="500" fill="#6D28D9" text-anchor="start">Penro-Base</text>
+<rect x="1260" y="21" width="26" height="26" rx="1" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.8"/>
+<text x="1298" y="45" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#0F766E" text-anchor="start">Penro Loop</text>
+<path d="M796 91L796 805" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<path d="M19 432L1581 432" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<rect x="20" y="90" width="44" height="44" rx="6" fill="#142B40" stroke="none" stroke-width="2"/>
+<text x="42" y="124" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="80" y="124" font-family="'Helvetica Neue',Arial,sans-serif" font-size="34" font-weight="700" fill="#142B40" text-anchor="start">128K LongDS-48 · 1,554 questions</text>
+<rect x="822" y="90" width="44" height="44" rx="6" fill="#142B40" stroke="none" stroke-width="2"/>
+<text x="844" y="124" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="882" y="124" font-family="'Helvetica Neue',Arial,sans-serif" font-size="34" font-weight="700" fill="#142B40" text-anchor="start">272K Multi-step SWE-6 · 38 stages</text>
+<rect x="20" y="454" width="44" height="44" rx="6" fill="#142B40" stroke="none" stroke-width="2"/>
+<text x="42" y="488" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="80" y="488" font-family="'Helvetica Neue',Arial,sans-serif" font-size="34" font-weight="700" fill="#142B40" text-anchor="start">1M LongDS · correct out of 145</text>
+<rect x="822" y="454" width="44" height="44" rx="6" fill="#142B40" stroke="none" stroke-width="2"/>
+<text x="844" y="488" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="882" y="488" font-family="'Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="700" fill="#142B40" text-anchor="start">1M LongDS · Flash · 145Q</text>
+<path d="M204.0145230789753 167L204.0145230789753 368" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="204.0145230789753" y="415" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">80%</text>
+<path d="M492.9395987347818 167L492.9395987347818 368" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="492.9395987347818" y="415" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">100%</text>
+<path d="M729.0085744239002 167L729.0085744239002 368" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="729.0085744239002" y="415" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">120%</text>
+<path d="M136 368.0L731 368.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="120" y="378.0" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">68.2%</text>
+<path d="M136 267.49999999999943L731 267.49999999999943" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="120" y="277.49999999999943" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">69.4%</text>
+<path d="M136 167.0L731 167.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="120" y="177.0" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">70.6%</text>
+<circle cx="492.9395987347818" cy="296.8125000000002" r="12" fill="#475569" stroke="#FFFFFF" stroke-width="1.8"/>
+<path d="M667.6666010704695 324.76250000000005l14.399999999999999 27.599999999999998h-28.799999999999997Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#B45309" stroke-dasharray="none"/>
+<path d="M259.75038182812676 308.3724999999997l14.16 15.24l-14.16 15.24l-14.16 -15.24Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#6D28D9" stroke-dasharray="none"/>
+<circle cx="221.9391142189093" cy="194.63749999999996" r="20" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"/>
+<rect x="209.9391142189093" y="182.63749999999996" width="24" height="24" rx="1" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.8"/>
+<text x="251.9391142189093" y="205.63749999999996" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#0F766E" text-anchor="start">70.3% · 81%</text>
+<text x="468.9395987347818" y="302.8125000000002" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#475569" text-anchor="end">69.0% · 100%</text>
+<path d="M980.4286049411683 167L980.4286049411683 368" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="980.4286049411683" y="415" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">55%</text>
+<path d="M1228.8373788952972 167L1228.8373788952972 368" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="1228.8373788952972" y="415" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">75%</text>
+<path d="M1459.2472301820133 167L1459.2472301820133 368" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="1459.2472301820133" y="415" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">100%</text>
+<path d="M938 368.0L1531 368.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="922" y="378.0" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">0.750</text>
+<path d="M938 267.50000000000006L1531 267.50000000000006" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="922" y="277.50000000000006" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">0.835</text>
+<path d="M938 167.0L1531 167.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="922" y="177.0" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">0.920</text>
+<circle cx="1459.2472301820133" cy="340.41215882352935" r="12" fill="#475569" stroke="#FFFFFF" stroke-width="1.8"/>
+<path d="M1211.756793237384 287.76431176470584l14.399999999999999 27.599999999999998h-28.799999999999997Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#B45309" stroke-dasharray="none"/>
+<circle cx="1011.182168223927" cy="324.2529411764706" r="20" fill="#FFFFFF" stroke="#6D28D9" stroke-width="3"/>
+<path d="M1011.182168223927 309.0129411764706l14.16 15.24l-14.16 15.24l-14.16 -15.24Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#6D28D9" stroke-dasharray="none"/>
+<circle cx="1033.3214987221688" cy="198.72725882352944" r="20" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"/>
+<rect x="1021.3214987221688" y="186.72725882352944" width="24" height="24" rx="1" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.8"/>
+<text x="1062.3214987221688" y="209.72725882352944" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#0F766E" text-anchor="start">0.893 · 59%</text>
+<text x="1433.2472301820133" y="353.41215882352935" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#475569" text-anchor="end">0.773 · 100%</text>
+<text x="232" y="542" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#142B40" text-anchor="middle">Astra</text>
+<path d="M104.82470165964513 567L104.82470165964513 757" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="104.82470165964513" y="804" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">5%</text>
+<path d="M216.62516295042764 567L216.62516295042764 757" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="216.62516295042764" y="804" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">20%</text>
+<path d="M346.42147899664513 567L346.42147899664513 757" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="346.42147899664513" y="804" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">100%</text>
+<path d="M87 757.0L376 757.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="71" y="767.0" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">82</text>
+<path d="M87 662.0L376 662.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="71" y="672.0" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">96</text>
+<path d="M87 567.0L376 567.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="71" y="577.0" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">110</text>
+<circle cx="346.42147899664513" cy="716.2857142857143" r="9" fill="#475569" stroke="#FFFFFF" stroke-width="1.8"/>
+<path d="M272.61424478524987 684.2285714285714l10.799999999999999 20.7h-21.599999999999998Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#B45309" stroke-dasharray="none"/>
+<path d="M147.4852385196326 684.4985714285715l10.62 11.43l-10.62 11.43l-10.62 -11.43Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#6D28D9" stroke-dasharray="none"/>
+<circle cx="127.36646424684525" cy="607.7142857142858" r="17" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"/>
+<rect x="118.36646424684525" y="598.7142857142858" width="18" height="18" rx="1" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.8"/>
+<text x="151.36646424684525" y="617.7142857142858" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#0F766E" text-anchor="start">104 · 6.6%</text>
+<text x="327.42147899664513" y="741.2857142857143" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#475569" text-anchor="end">88 · 100%</text>
+<text x="604" y="542" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#142B40" text-anchor="middle">Sol 6.1</text>
+<path d="M470.465443685508 567L470.465443685508 757" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="470.465443685508" y="804" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">12%</text>
+<path d="M608.1401719717935 567L608.1401719717935 757" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="608.1401719717935" y="804" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">50%</text>
+<path d="M714.123925669656 567L714.123925669656 757" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="714.123925669656" y="804" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">150%</text>
+<path d="M459 757.0L748 757.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<path d="M459 662.0L748 662.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<path d="M459 567.0L748 567.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<circle cx="675.008475574964" cy="702.7142857142857" r="9" fill="#475569" stroke="#FFFFFF" stroke-width="1.8"/>
+<path d="M690.0276802294774 704.5857142857143l10.799999999999999 20.7h-21.599999999999998Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#B45309" stroke-dasharray="none"/>
+<path d="M505.53992560096106 616.6414285714286l10.62 11.43l-10.62 11.43l-10.62 -11.43Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#6D28D9" stroke-dasharray="none"/>
+<circle cx="487.16198464184646" cy="600.9285714285714" r="17" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"/>
+<rect x="478.16198464184646" y="591.9285714285714" width="18" height="18" rx="1" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.8"/>
+<text x="511.16198464184646" y="610.9285714285714" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#0F766E" text-anchor="start">105 · 14%</text>
+<text x="656.008475574964" y="727.7142857142857" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#475569" text-anchor="end">90 · 100%</text>
+<path d="M975.6803642363241 545L975.6803642363241 757" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="975.6803642363241" y="804" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">65%</text>
+<path d="M1210.9191836325313 545L1210.9191836325313 757" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="1210.9191836325313" y="804" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">80%</text>
+<path d="M1463.723008297918 545L1463.723008297918 757" stroke="#E8EFF2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="1463.723008297918" y="804" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="middle">100%</text>
+
+
+<path d="M905 757.0L1539 757.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="889" y="767.0" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">36</text>
+<path d="M905 651.0L1539 651.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="889" y="661.0" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">53</text>
+<path d="M905 545.0L1539 545.0" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="889" y="555.0" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="end">70</text>
+<circle cx="1463.723008297918" cy="569.9411764705883" r="20" fill="#FFFFFF" stroke="#475569" stroke-width="3"/>
+<circle cx="1463.723008297918" cy="569.9411764705883" r="12" fill="#475569" stroke="#FFFFFF" stroke-width="1.8"/>
+<circle cx="1296.2666429376184" cy="669.7058823529412" r="20" fill="#FFFFFF" stroke="#B45309" stroke-width="3"/>
+<path d="M1296.2666429376184 654.1058823529412l14.399999999999999 27.599999999999998h-28.799999999999997Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#B45309" stroke-dasharray="none"/>
+<path d="M986.9335344534168 715.6635294117648l9.44 10.16l-9.44 10.16l-9.44 -10.16Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#6D28D9" stroke-dasharray="none"/>
+<circle cx="960.2753598992267" cy="719.5882352941177" r="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"/>
+<rect x="952.2753598992267" y="711.5882352941177" width="16" height="16" rx="1" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.8"/>
+<text x="1437.723008297918" y="579.9411764705883" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#475569" text-anchor="end">66 · 100%</text>
+<path d="M970.2753598992267 702.5882352941177L1009.2753598992267 633.5882352941177" stroke="#0F766E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="1017.2753598992267" y="642.5882352941177" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#0F766E" text-anchor="start">42 · 64%</text>
+<path d="M996.9335344534168 731.8235294117648L1067.9335344534168 738.8235294117648" stroke="#6D28D9" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="1075.9335344534168" y="747.8235294117648" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="700" fill="#6D28D9" text-anchor="start">41 · 66%</text>
+<path d="M20 817L1580 817" stroke="#D4DEE5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="24" y="860" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="start">Relative cost · Native = 100% · log scale</text>
+<circle cx="861" cy="849" r="14" fill="#FFFFFF" stroke="#142B40" stroke-width="3"/>
+<text x="890" y="860" font-family="'Helvetica Neue',Arial,sans-serif" font-size="32" font-weight="400" fill="#475569" text-anchor="start">Pareto frontier within each task and model</text>
+</svg>
