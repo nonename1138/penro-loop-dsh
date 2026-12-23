@@ -1,7 +1,7 @@
 import { fidelityContract, policySettings, type PolicyOptions, type PresetInput } from './presets.ts';
 export { lightModel, resolvePreset, type Preset, type PresetInput, type RentCost } from './presets.ts';
 import { resolve } from 'node:path';
-import { Runtime, borrowPolicyView, syncWithoutView } from './runtime.ts';
+import { Runtime, borrowPolicyView, programReads, syncWithoutView } from './runtime.ts';
 import type { ContentBlock, Message, MessageContent, Node } from './messages.ts';
 import type { HistoryPoint } from './history.ts';
 import { bindArchive, replaceRanges, localizeEvidence, type Replacement } from './archive.ts';
@@ -92,6 +92,7 @@ export class PenroLoop {
     });
     this.engine.model = options.model;
     this.engine.setActiveNodesProvider(() => this.#policyView());
+    programReads.set(this, tool => this.engine.trackProgram(tool));
   }
   get preset() { return this.engine.preset; }
   setPreset(preset: PresetInput) {

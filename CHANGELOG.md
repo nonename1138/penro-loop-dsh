@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.0-dsh.4]
+
+- Resolve nested DSH searches to the enclosing group. Count successful archive rereads once and prevent pure recovery output from being archived again. Mixed output keeps its normal size protection.
+
 ## [1.1.0-dsh.2]
 
 - Preserve archive provenance in selected forks and validate portable filesystem behavior.

@@ -1,4 +1,4 @@
-import { syncWithoutView } from '../src/runtime.ts';
+import { programReads, syncWithoutView } from '../src/runtime.ts';
 import { atomicWritePrivate } from '../src/journal-io.ts';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -59,6 +59,7 @@ interface PendingSurfaceCommit {
 
 interface SessionState {
   core: PenroLoop;
+  confirmRead: (path: string) => void;
   directory: string;
   panel: boolean;
   model?: string;
@@ -712,6 +713,26 @@ function observeSession(s: SessionState, event: Host, replay: boolean, options: 
   s.observedEvents.add(event.seq);
 }
 
+interface Program {
+  sessionId: string;
+  calls: number;
+  editing: boolean;
+  pages: string[];
+  reads: Set<string>;
+}
+
+// A program may print unrelated data even if all its child calls read archives.
+function onlyArchivePages(program: Program | undefined, text: string) {
+  if (!program?.calls || program.pages.length !== program.calls) return false;
+  let offset = 0;
+  for (const page of program.pages) {
+    while (text[offset] === '\n' || text[offset] === '\r') offset++;
+    if (!text.startsWith(page, offset)) return false;
+    offset += page.length;
+  }
+  return /^[\r\n]*$/.test(text.slice(offset));
+}
+
 /** Create a DeepSeek Harness (v0.3+) Cordis plugin for Penro Loop. */
 export function createDshPlugin(defaults: DshOptions = {}) {
   const apply = (ctx: Host, runtimeConfig: DshOptions = {}) => {
@@ -719,7 +740,7 @@ export function createDshPlugin(defaults: DshOptions = {}) {
     const sessions = new Map<string, SessionState>();
     const agentBySession = new Map<string, Host>();
     const subscribers = new Map<string, Set<() => void>>();
-    const programs = new Map<symbol, { calls: number; editing: boolean }>();
+    const programs = new Map<symbol, Program>();
 
     function problem(err: unknown, session?: Host) {
       if (!options.keepHostRunning) throw err;
@@ -775,6 +796,7 @@ export function createDshPlugin(defaults: DshOptions = {}) {
         workspaceLink: false,
       });
       const state: SessionState = {
+        confirmRead: programReads.get(core)!('run_code'),
         core,
         directory,
         model: settings.model, usableWindow: settings.usableWindow,
@@ -861,7 +883,8 @@ export function createDshPlugin(defaults: DshOptions = {}) {
     });
 
     ctx.on?.('tools/pre-execute', (exec: Host, next: () => Promise<Host>) => {
-      if (exec.name === 'run_code' && !exec.parent && exec.token) programs.set(exec.token, { calls: 0, editing: false });
+      if (exec.name === 'run_code' && !exec.parent && exec.token)
+        programs.set(exec.token, { sessionId: exec.agent?.session?.id, calls: 0, editing: false, pages: [], reads: new Set() });
       const program = programs.get(exec.parent?.token);
       if (program) {
         const editing = exec.name === 'penro_context' && exec.arguments?.action === 'replace';
@@ -871,7 +894,33 @@ export function createDshPlugin(defaults: DshOptions = {}) {
       }
       return next();
     });
-    ctx.on?.('tools/result', (exec: Host) => { programs.delete(exec.token); });
+    ctx.on?.('tools/result', (exec: Host, result: Host) => {
+      const completed = programs.get(exec.token);
+      programs.delete(exec.token);
+      if (!result || result.isError || exec.signal?.aborted) return;
+      const sessionId = exec.agent?.session?.id;
+      const state = sessions.get(sessionId);
+      if (!state) return;
+      if (completed) {
+        if (completed.sessionId !== sessionId) return;
+        for (const path of completed.reads) state.confirmRead(path);
+        return;
+      }
+      const program = programs.get(exec.parent?.token);
+      if (!program || program.sessionId !== sessionId) return;
+      if (exec.name === 'penro_context' && result.value?.status === 'recovered') {
+        program.pages.push(result.value.text);
+        if (exec.arguments.action === 'read') program.reads.add(`tool-out/${exec.arguments.id}`);
+      } else if (exec.name === 'read' && typeof result.value?.path === 'string') {
+        // Only the canonical path opened by the host establishes ownership.
+        const path = result.value.path;
+        const id = basename(path);
+        if (resolve(path) !== join(state.directory, 'tool-out', id)) return;
+        program.reads.add(`tool-out/${id}`);
+        const page = result.content?.filter((b: Host) => b.type === 'text').map((b: Host) => b.text).join('\n');
+        if (page) program.pages.push(page);
+      }
+    });
 
     ctx.systemPrompt.section({
       name: 'penro-loop',
@@ -993,6 +1042,7 @@ export function createDshPlugin(defaults: DshOptions = {}) {
           .map((b) => String(b.text ?? ''))
           .join('\n');
         if (!text || alreadySpilledByHost(text)) return decision;
+        if (exec.name === 'run_code' && !result?.isError && onlyArchivePages(programs.get(exec.token), text)) return decision;
 
         const args = (exec.arguments && typeof exec.arguments === 'object' ? exec.arguments : {}) as Host;
         const path = args.path ?? args.file_path;
@@ -1088,7 +1138,7 @@ export function createDshPlugin(defaults: DshOptions = {}) {
         const before = state.core.sync(sessionMessages(session, state));
 
         if (input.action === 'find' && !('changes' in input)) {
-          const self = before.find((n) => n.messages?.some((m) => m.calls?.includes(String(exec.callId))));
+          const self = before.find((n) => n.messages?.some((m) => m.calls?.includes(String(callId))));
           const text = `self_id: ${self?.id ?? 'unavailable'}\n${formatHits(state.core.find(input.queries)) || 'No matching current groups.'}`;
           return {
             status: 'context_lookup',

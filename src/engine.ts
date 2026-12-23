@@ -47,6 +47,7 @@ function toPolicyNodes(nodes: readonly Node[]): PolicyNode[] {
 }
 
 export class UnifiedExpectedValueEngine {
+  private programTool?: string;
   private readonly options: EngineOptions;
   private settings: ReturnType<typeof policySettings>;
   private nodesProvider?: () => readonly Node[];
@@ -158,6 +159,8 @@ export class UnifiedExpectedValueEngine {
           if (failed?.has(id)) continue;
           const sep = rawCall.indexOf(' ');
           const tool = sep >= 0 ? rawCall.slice(0, sep) : rawCall;
+          // A program host reports child reads separately. Source and descriptions are not I/O.
+          if (tool === this.programTool) continue;
           const argStr = sep >= 0 ? rawCall.slice(sep + 1) : '';
           const root = this.options.archiveRoot;
           const posixArg = argStr.replace(/\\+/g, '/');
@@ -201,6 +204,10 @@ export class UnifiedExpectedValueEngine {
         this.fileLastSeenStep.set(path, this.reuseStepCounter);
       }
     }
+  }
+  trackProgram(tool: string) {
+    this.programTool = tool;
+    return (path: string) => { this.recordReread(path, this.ensurePolicy()); };
   }
   private recordReread(rel: string, policy: PolicyController) {
     const pending = this.pendingOffloads.get(rel);
