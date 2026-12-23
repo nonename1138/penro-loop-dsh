@@ -29,6 +29,8 @@ export interface Change {
 const readers = new WeakMap<Runtime, () => Node[]>();
 // Internal capability for host hooks that need durable sync but never consume a returned view.
 export const syncWithoutView = Symbol('syncWithoutView');
+// A host with nested tool dispatch can report confirmed reads without altering persistent messages.
+export const programReads = new WeakMap<object, (tool: string) => (path: string) => void>();
 export const borrowPolicyView = (runtime: Runtime) => readers.get(runtime)!();
 function equalFlatMessage(a: Message, b: Message): boolean {
   if ('toJSON' in a || 'toJSON' in b) return false;

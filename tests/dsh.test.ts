@@ -203,6 +203,38 @@ function toolResultMsg(toolCallId: string, text: string, isError = false): AnyOb
   };
 }
 
+test('program outcomes are bound to a successful parent, child and owning session', async t => {
+  const o = tmpSession(t), h = createFakeCordis();
+  const cores = new Map<string, PenroLoop>();
+  createDshPlugin({ dshHome: o.directory, onCore: (core, id) => cores.set(id, core) }).apply(h.ctx);
+  async function open(id: string) {
+    const session = new FakeDshSession(id, o.workspace, (s, e) => h.emitSync('session/event', s, e));
+    const agent = { session };
+    await h.emit('agent/created', { agent });
+    const core = cores.get(id)!;
+    const file = core.maybeOffloadToolOutput({ toolName: 'bash', text: 'abc\n'.repeat(55000) })!.file;
+    return { agent, file, count: () => core.status().offload_reread_count };
+  }
+  const a = await open('one'), b = await open('two');
+  assert.notEqual(a.file, b.file);
+  async function dispatch(path: string, options: { childError?: boolean; parentError?: boolean; other?: boolean } = {}) {
+    const parent = { name: 'run_code', agent: a.agent, token: Symbol() };
+    const child = { name: 'read', agent: options.other ? b.agent : a.agent, token: Symbol(), parent };
+    await h.emit('tools/pre-execute', parent, async () => ({}));
+    await h.emit('tools/pre-execute', child, async () => ({}));
+    await h.emit('tools/result', child, { isError: options.childError, value: { path } });
+    await h.emit('tools/result', parent, { isError: options.parentError });
+  }
+  await dispatch(a.file, { childError: true });
+  await dispatch(a.file, { parentError: true });
+  await dispatch(b.file);
+  await dispatch(b.file, { other: true });
+  assert.deepEqual([a.count(), b.count()], [0, 0]);
+  await dispatch(a.file);
+  await dispatch(a.file);
+  assert.deepEqual([a.count(), b.count()], [1, 0]);
+});
+
 test('DSH lifecycle: surfaceOp replacement, deletion, usage accounting, and uninstall survival', async (t) => {
   const { workspace, directory } = tmpSession(t);
   const { ctx, sections, tools, emit, emitSync, runPreStep } = createFakeCordis();

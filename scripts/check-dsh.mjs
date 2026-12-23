@@ -1,5 +1,5 @@
 // Offline integration check. Run with python -B scripts/run-desktop.py after building.
-// Only the model and the source of the synthetic tool output are scripted.
+// The model, program bodies and synthetic output are scripted. DSH owns tool dispatch.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -61,7 +61,75 @@ class Scripted extends LlmAdapter {
   }
 }
 
-async function run(mode, check, id = sessionId) {
+// The desktop registry owns dispatch, child IDs, events and tool result rendering.
+// Script only the program body, with no subprocess or real user session.
+function mountPrograms(ctx) {
+  const { PtcToolRegistry } = load('tool-registry-ptc');
+  ctx.provide('workingDirectory', { ensure: async () => root, get: () => root });
+  const runtime = {
+    language: 'typescript',
+    resolve: request => ({ ...request, timeoutMs: null }),
+    async release() {},
+    async run({ program, bindings }) {
+      const tools = bindings[0].functions;
+      const output = [];
+      for (const step of JSON.parse(program)) {
+        if (typeof step === 'string') { output.push(text(step)); continue; }
+        const result = await tools[step.tool ?? 'penro_context'](step.args);
+        output.push(text(typeof result === 'string' ? result : result.text));
+      }
+      return { output };
+    },
+  };
+  new PtcToolRegistry(ctx, { name: 'run_code', host: 'independent', runtime }).mountRoot();
+}
+
+const program = (id, steps, description = 'Inspect selected offline archive records') =>
+  call(id, { code: JSON.stringify(steps), description }, 'run_code');
+async function checkPrograms({ ctx, session, ask }) {
+  const fixture = id => program(id, [{ tool: 'synthetic_output', args: {} }]);
+  const fileOf = (messages, id) => {
+    const file = content(messages.find(m => m.toolCallId === id)).match(/\bt\d+\.txt\b/)?.[0];
+    assert.ok(file);
+    return file;
+  };
+  const read = (id, offset = 0) => ({ args: { action: 'read', id, offset } });
+  const counters = async () => (await ctx.penroDashboard.read(session.id)).counters;
+  const lookup = await ask('Inspect the offline record.', program('lookups', [
+    { args: { action: 'find', queries: ['offline record'] } },
+    { args: { action: 'find', queries: ['absent-' + randomUUID()] } },
+  ]), text('OK'));
+  const found = content(lookup.find(m => m.toolCallId === 'lookups'));
+  const ids = [...found.matchAll(/self_id: (r\d+)/g)].map(m => m[1]);
+  assert.equal(ids.length, 2, found.slice(0, 280));
+  assert.equal(ids[0], ids[1]);
+  assert.ok(found.includes('No matching current groups.'));
+  const groups = await browse(ctx, session.id, { kind: 'groups' });
+  assert.ok(groups.items.some(g => g.id === ids[0] && g.text?.includes('run_code')));
+  let file;
+  const messages = await ask('Read an archive.', fixture('wrapped-fixture'), request => {
+    file = fileOf(request.messages, 'wrapped-fixture');
+    return program('wrapped-read', [read(file)]);
+  }, () => program('again', [read(file, 100), read(file)]), text('OK'));
+  assert.equal((await counters()).offloadRereads, 1);
+  const page = content(messages.find(m => m.toolCallId === 'wrapped-read'));
+  assert.ok(page.includes(toolEvidence), page.slice(-200));
+  assert.equal((await counters()).offloads, 1);
+  let pending;
+  await ask('Mention a path without reading it.', fixture('unread'), request => {
+    pending = fileOf(request.messages, 'unread');
+    return program('mention', ['no file opened'], `Inspect tool-out/${pending}`);
+  }, text('OK'));
+  assert.equal((await counters()).offloadRereads, 1, 'a description is not a read');
+  const mixed = await ask('Read after expiry and include unrelated output.',
+    program('mixed', [read(pending), { tool: 'synthetic_output', args: {} }]), text('OK'));
+  assert.notEqual(fileOf(mixed, 'mixed'), pending);
+  assert.equal((await counters()).offloadRereads, 1, 'a later turn cannot revive a trial');
+  assert.equal((await counters()).offloads, 3, 'mixed output still needs a preview');
+  console.log('PASS PTC grouped lookup, paged reads, description, expiry and mixed output');
+}
+
+async function run(mode, check, id = sessionId, ptc = false) {
   const ctx = new Context();
   const model = new Scripted();
   const errors = [];
@@ -70,9 +138,11 @@ async function run(mode, check, id = sessionId) {
     for (const name of ['typert-registry', 'session-store', 'session-data-persisted', 'session-projection',
       'system-prompt', 'tools', 'tool-registry-native', 'commands', 'llm', 'agent', 'agent-loop', 'token-meter',
       'compaction-basic', 'command-compact']) {
+      if (ptc && name === 'tool-registry-native') continue;
       const pkg = load(name);
       await ctx.plugin(pkg.default ?? pkg);
     }
+    if (ptc) mountPrograms(ctx);
     await ctx.plugin(load('session-persistence-jsonl'), { root: join(root, 'sessions') });
     ctx.llm.registerAdapter(['offline'], model);
     ctx.on('agent/error', event => { errors.push(event.error); });
@@ -92,7 +162,7 @@ async function run(mode, check, id = sessionId) {
     const { agent } = handle;
     const { session } = agent;
     assert.equal(ctx.sessions.get(id), session);
-    assert.equal(!!ctx.tools.get('penro_context', agent), mode !== 'removed');
+    assert.equal(!!ctx.tools.get(ptc ? 'run_code' : 'penro_context', agent), mode !== 'removed');
     assert.equal(!!ctx.commands.find(agent, 'penro'), mode !== 'removed');
     const command = async line => {
       const { result } = await ctx.commands.execute(agent, line, [], AbortSignal.timeout(10000));
@@ -143,6 +213,7 @@ let saved;
 let groupId;
 let file;
 try {
+  await run('create', checkPrograms, randomUUID(), true);
   console.log(`DSH ${manifest.version}, Electron ${process.versions.electron}, Node ${process.versions.node}, offline adapter`);
   await run('create', async ({ ctx, session, command, ask, model, drive }) => {
     assert.ok(ctx.typert.getPackage('penro-loop', 'host'));
@@ -160,6 +231,7 @@ try {
     assert.equal(readFileSync(join(storageRoot, sessionId, 'tool-out', file), 'utf8'), payload);
     const next = await ask(latest, call('lookup', { action: 'find', queries: ['Inspect the records.'] }), request => {
       const hits = content(request.messages.find(m => m.toolCallId === 'lookup'));
+      assert.match(hits, /self_id: r\d{6,}/);
       const id = hits.match(/^r\d{6,}/m)?.[0];
       assert.ok(id, hits);
       return call('edit', { action: 'replace', changes: [{ start_id: id, text: summary }] });
