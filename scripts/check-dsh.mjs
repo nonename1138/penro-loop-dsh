@@ -15,7 +15,7 @@ const { LlmAdapter, CONTEXT_WINDOW_EXCEEDED_CODE, createUserMessage } = load('ll
 const { validateSessionLog } = load('session-store');
 const manifest = host('./package.json');
 assert.equal(manifest.name, '@deepseek-ai/dsh');
-assert.equal(manifest.version, '0.3.0-rc.2');
+assert.equal(manifest.version, '0.4.0-alpha.1');
 const plugin = await import('penro-loop');
 assert.equal(plugin.name, 'penro-loop');
 assert.equal(typeof plugin.Config?.['~standard']?.validate, 'function');

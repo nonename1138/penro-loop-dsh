@@ -1,6 +1,6 @@
 # Penro Loop
 
-**DSH 桌面适配版 1.1.0-dsh.2**　基于用户提供的 `ebea307` 优化分支，适用于 DSH `0.3.0-rc.2`。安装、面板、策略、恢复和停用方法见[中文说明](docs/DSH.md)。下方研究数据来自上游的离线实验。
+**DSH 桌面适配版 1.1.0-dsh.3**　基于用户提供的 `ebea307` 优化分支，适用于 DSH `0.4.0-alpha.1`。安装、面板、策略、恢复和停用方法见[中文说明](docs/DSH.md)。下方研究数据来自上游的离线实验。
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.27532-b31b1b.svg)](https://arxiv.org/abs/2612.27532)
 [![License Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
@@ -18,7 +18,7 @@ Penro Loop requires two host capabilities to deliver its verified economics and 
 | Tier, host class & representative hosts | Status | How to use | Requirements & trade-offs | How to exit |
 | --- | --- | --- | --- | --- |
 | **Tier 1 · Native extension (Pi)**<br>Open-hook coding harness (`pi-coding-agent`) | **Available** | `pi install git:github.com/muzhi-xie/penro-loop` and run `/reload`. | Private local archive per session; zero proxy overhead, full KV-cache alignment, and exact provider `usage`. | Disable or uninstall at any time—Pi keeps its append-only log and disk archives remain plain readable files. Mid-session **freeze mode** (keep existing summaries, pass new turns through untouched) is **in progress**. |
-| **DeepSeek Harness Desktop** | **0.3.0-rc.2** | Install this built local bundle via DSH. | Uses native session records, a dashboard and `/penro` controls. | `/penro freeze` pauses edits. Disabling the bundle leaves committed summaries intact. |
+| **DeepSeek Harness Desktop** | **0.4.0-alpha.1** | Install this built local bundle via DSH. | Uses native session records, a dashboard and `/penro` controls. | `/penro freeze` pauses edits. Disabling the bundle leaves committed summaries intact. |
 | **Tier 1 · Native extension (other open-hook hosts)**<br>Hosts with native pre-request message & usage hooks (e.g. OpenCode) | **In progress** | Native adapters built on `penro-loop/spi` (no proxy needed). | Uses each host’s native lifecycle hooks with zero protocol translation overhead. | Native disable/uninstall returns to host append-only logs; mid-session **freeze mode** planned alongside each adapter. |
 | **Tier 1 · Custom agent / SPI**<br>Any custom agent loop or SDK via `penro-loop/spi` | **Available** | Call `sync()` / `renderMessages()` before each provider request and `recordUsage()` after each response. | Host maintains stable message IDs, ordered history, and per-response `usage` reporting. | **Native freeze supported**: stop emitting notices and `replace` calls while keeping existing rendered summaries; remove SPI calls to return to raw history. |
 | **Tier 2 · Local API proxy + MCP**<br>External-API hosts accepting a custom `base_url` and MCP tools (e.g. Claude Code, Codex API / custom provider) | **In progress** | Point the host’s custom API `base_url` to the local Penro proxy paired with its MCP server. | Requires API key / BYOK / custom `base_url` (never intercepts closed OAuth subscription routes or mutates host databases); disable or raise host auto-compaction to avoid double compaction; Responses API runs in stateless `input[]` mode. | **Freeze pass-through (`freeze`, planned)**: keep existing fold mappings active (preventing full-history bounce-back) while passing all new turns through untouched; restore default `base_url` once the session finishes. |
@@ -48,7 +48,7 @@ Switch with `/penro preset paper-v1`, `/penro preset latest`, or `/penro preset 
 
 ## Use with DeepSeek Harness (`dsh`)
 
-This local edition targets DSH Desktop 0.3.0-rc.2. Its [usage guide](docs/DSH.md) covers the bundled Host and Client, session controls and local evidence. Use the included prebuilt package for this edition. For development, run `npm ci --ignore-scripts`, `npm run build`, and `npm run verify:desktop` inside Desktop. The latter uses isolated sessions and scripted provider responses.
+This local edition targets DSH Desktop 0.4.0-alpha.1. Its [usage guide](docs/DSH.md) covers the bundled Host and Client, session controls and local evidence. Use the included prebuilt package for this edition. For development, run `npm ci --ignore-scripts`, `npm run build`, and `npm run verify:desktop` inside Desktop. The latter uses isolated sessions and scripted provider responses.
 
 ## Integrate a custom agent
 

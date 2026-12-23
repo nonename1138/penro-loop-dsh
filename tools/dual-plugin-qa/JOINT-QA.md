@@ -1,8 +1,8 @@
 # Real Penro × Stillwater integration (offline synthetic fixture)
 
-This optional test runs the actual DSH rc.2 kernel, Penro Desktop backend and Stillwater 0.7.7 Python/SQLite worker. Only the answering model is scripted. It does not exercise either plugin's UI, online model routing, account state or long-running maintenance. It does not distribute Stillwater (separately licensed). Use trusted release code only. The --memory argument is the plugin **software** directory containing package.json and dsh/index.js. Never supply a memory database, existing profile or chat export.
+This optional test runs the actual DSH 0.4.0-alpha.1 kernel, Penro Desktop backend and Stillwater 0.7.8 Python/SQLite worker. Only the answering model is scripted. It does not exercise either plugin's UI, online model routing, account state or long-running maintenance. It does not distribute Stillwater (separately licensed). Use trusted release code only. The --memory argument is the plugin **software** directory containing package.json and dsh/index.js. Never supply a memory database, existing profile or chat export.
 
-Windows: Python 3.11+ with sqlite3; installed DSH Desktop 0.3.0-rc.2; prebuilt Penro Desktop package with its runtime dependencies; a clean copy of the Stillwater 0.7.7 release software. Run from this directory (PowerShell variables below are placeholders):
+Windows: Python 3.11+ with sqlite3; installed DSH Desktop 0.4.0-alpha.1; prebuilt Penro Desktop package with its runtime dependencies; a clean copy of the Stillwater 0.7.8 release software. Run from this directory (PowerShell variables below are placeholders):
 
 ```powershell
 $common = @('--electron',$ElectronExe,'--install',$HostRoot,'--penro',$BuiltPenro,'--memory',$StillwaterCode)

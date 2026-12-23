@@ -55,7 +55,10 @@ function harness(remote: Props = {}) {
       register(entry: Props, component: unknown) { slots[entry.name] = { ...entry, component }; },
     },
     remote: { $mount(params: Props) { spec = params; return () => { unmounted = true; }; } },
-    inject: (_services: string[], install: (ctx: Props) => () => void) => ({ dispose: install({ remote }) }),
+    inject: (services: string[], install: (ctx: Props) => () => void) => {
+      assert.deepEqual(Array.from(services), ['remote:penroDashboard', 'remote:penroSettings']);
+      return { dispose: install({ remote }) };
+    },
   });
   function view(type: Element['type'], props: Props) {
     const memory: unknown[] = [];

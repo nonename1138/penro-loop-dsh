@@ -19,8 +19,8 @@ const {LlmAdapter,createUserMessage}=load('llm');
 const {validateSessionLog}=load('session-store');
 const sw=await import(pathToFileURL(join(process.env.JOINT_SW,'dsh','index.js')));
 const pen=await import(pathToFileURL(join(process.env.JOINT_PEN,'dist','integrations','desktop.js')));
-assert.equal(host('./package.json').version,'0.3.0-rc.2');
-assert.equal(JSON.parse(fs.readFileSync(join(process.env.JOINT_SW,'package.json'))).version,'0.7.7');
+assert.equal(host('./package.json').version,'0.4.0-alpha.1');
+assert.equal(JSON.parse(fs.readFileSync(join(process.env.JOINT_SW,'package.json'))).version,'0.7.8');
 const text=t=>({type:'text',text:t}), msg=m=>(m?.content??[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
 const askFirst='For the '+topic+' experiment, what was its selected reference color and inventory label?';
 const stored='For the '+topic+' experiment the selected reference color and inventory label is '+factMarker+'.';
@@ -121,7 +121,7 @@ try{
  const x=await agentFor(control);
  const dup=randomUUID(), get=(v,opt={kind:'user'})=>({...createUserMessage({source:opt,content:[text(v)]}),id:dup});
  await turn(x,get('Identity control one.'),text('First unique native event.'));
- // rc.2 accepts two distinct committed messages with a shared message ID; their journal sequences are distinct.
+ // the host accepts two distinct committed messages with a shared message ID; their journal sequences are distinct.
  let reason;try{await turn(x,get('Identity control two.'),text('Observe host response.'));}catch(e){reason=String(e?.message??e)}
  const raw=(await x.session.readEvents()).filter(e=>e.type==='user/message'&&e.data.id===dup);
  let nextReason,modelBoth=false;
@@ -143,11 +143,11 @@ try{
  const refused=!reason&&modelBoth&&!gs.ok&&typeof gs.code==='string'&&Boolean(st.problem);
  const result=precise?'exact-both':refused?'explicit-archive-refusal':'stale-or-unclassified';
  results.push({duplicateFixture:result,nativeEvents:raw.length,modelBoth,archiveBrowseOk:gs.ok,statusProblem:!!st.problem,raw:[z.includes(x1),z.includes(x2)],exactSourceViews:[first,second],stillwaterRows:[db1,db2],failedNextTurn:!!nextReason});
- flag('rc.2 admits both distinct native events, both remain on model input, and Stillwater stores both',!reason&&!nextReason&&raw.length===2&&db1===1&&db2===1&&modelBoth);
+ flag('the host admits both distinct native events, both remain on model input, and Stillwater stores both',!reason&&!nextReason&&raw.length===2&&db1===1&&db2===1&&modelBoth);
  if(result==='stale-or-unclassified'){console.log(JSON.stringify({duplicateFailure:results.at(-1)})); assert.equal(process.env.JOINT_BASELINE_OBSERVATION,'1','Duplicate host IDs: stale/incomplete archive must not be exposed as current'); assert.ok(gs.ok&&st.problem&&z.includes(x1)&&!z.includes(x2)&&first&&!second,'Only the known baseline signature may be recorded');}
  }else if(stage==='isolation'){
  const x=await agentFor(control);const fresh=await turn(x,askFirst,text('No local evidence.'));flag('second fresh profile did not recall the first profile fact',copies(fresh[0])===0&&records(factMarker).length===0);
  }else throw Error('unknown case');
 }finally{for(const h of sessions.reverse())await h.dispose();await ctx.fiber.dispose()}
-console.log(JSON.stringify({stage,order:reverse?'memory-first':'penro-first',penro:JSON.parse(fs.readFileSync(join(process.env.JOINT_PEN,'package.json'))).version,stillwater:'0.7.7',host:host('./package.json').version,electron:process.versions.electron,node:process.versions.node,passed:results}));
+console.log(JSON.stringify({stage,order:reverse?'memory-first':'penro-first',penro:JSON.parse(fs.readFileSync(join(process.env.JOINT_PEN,'package.json'))).version,stillwater:'0.7.8',host:host('./package.json').version,electron:process.versions.electron,node:process.versions.node,passed:results}));
 

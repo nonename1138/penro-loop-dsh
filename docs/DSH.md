@@ -1,6 +1,6 @@
 # Penro Loop 桌面版使用说明
 
-适用于 DeepSeek Harness `0.3.0-rc.2`，版本 `1.1.0-dsh.2`。核心取自用户提供的 `ebea307`。界面和配置通信参考社区适配版，来源和改动见包内 NOTICE。
+适用于 DeepSeek Harness `0.4.0-alpha.1`，版本 `1.1.0-dsh.3`。核心取自用户提供的 `ebea307`。界面和配置通信参考社区适配版，来源和改动见包内 NOTICE。
 
 ## 如何使用
 

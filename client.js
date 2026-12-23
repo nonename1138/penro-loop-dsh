@@ -649,7 +649,7 @@ window.__ModuleLoader__.load({
       const clients = new Map();
       let scope, binding, disposed = false;
       const mounted = Promise.resolve(ctx.remote.$mount(remoteSpec)).then(unmount => {
-        if (!disposed) binding = ctx.inject(['remote.penroDashboard', 'remote.penroSettings'], child => {
+        if (!disposed) binding = ctx.inject(['remote:penroDashboard', 'remote:penroSettings'], child => {
           scope = child;
           return () => { scope = undefined; };
         });
