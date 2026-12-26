@@ -346,15 +346,17 @@ function safeRead<T>(fn: (() => T) | undefined): T | undefined {
   }
 }
 
-function modelSettingsFor(session: Host, agent: Host | undefined, options: DshOptions, selectedModel?: string) {
+function modelSettingsFor(session: Host, agent: Host | undefined, options: DshOptions, useHeadroomDefaults: boolean, selectedModel?: string) {
   const reqCtx = safeRead(() => session?.requestContext?.());
   const header = safeRead(() => session?.requestHeader?.());
   const model = options.model ?? selectedModel ?? reqCtx?.model ?? header?.config?.model ?? agent?.options?.model;
   const rawWindow = reqCtx?.contextWindow;
   const reserve = options.reserveTokens ?? header?.config?.maxTokens ?? (rawWindow ? Math.min(16000, Math.floor(rawWindow / 2)) : 16000);
   const available = Number.isSafeInteger(rawWindow) && rawWindow > reserve ? rawWindow - reserve : 112000;
-  // Advise before the native rc.2 automatic checkpoint when it has a positive threshold.
-  const automatic = Math.floor(Math.min(rawWindow * .8, available - 65536));
+  // Match the host defaults only when the user has not supplied their own reserve.
+  const automatic = useHeadroomDefaults && options.reserveTokens == null && Number.isSafeInteger(rawWindow)
+    ? Math.floor(Math.min(rawWindow * .9, rawWindow - 32768))
+    : Math.floor(Math.min(rawWindow * .8, available - 65536));
   const usableWindow = options.usableWindow ?? (automatic > 0 ? automatic : available);
   return { model: typeof model === 'string' ? model : undefined, cost: options.cost, usableWindow };
 }
@@ -737,6 +739,8 @@ function onlyArchivePages(program: Program | undefined, text: string) {
 export function createDshPlugin(defaults: DshOptions = {}) {
   const apply = (ctx: Host, runtimeConfig: DshOptions = {}) => {
     const options: DshOptions = { ...defaults, ...runtimeConfig };
+    const runtimeVersion = safeRead(() => ctx.get?.('profileContext')?.runtimeVersion);
+    const useHeadroomDefaults = runtimeVersion === '0.4.0-alpha.2' || runtimeVersion === '0.4.0-rc.1';
     const sessions = new Map<string, SessionState>();
     const agentBySession = new Map<string, Host>();
     const subscribers = new Map<string, Set<() => void>>();
@@ -771,7 +775,7 @@ export function createDshPlugin(defaults: DshOptions = {}) {
       if (agent) agentBySession.set(sessionId, agent);
       const resolvedAgent = agent ?? agentBySession.get(sessionId);
       const existing = sessions.get(sessionId);
-      const settings = modelSettingsFor(session, resolvedAgent, options, selectedModel);
+      const settings = modelSettingsFor(session, resolvedAgent, options, useHeadroomDefaults, selectedModel);
       if (existing) {
         if (existing.model !== settings.model || existing.usableWindow !== settings.usableWindow) {
           existing.core.updateModel(settings);
