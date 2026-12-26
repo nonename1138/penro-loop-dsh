@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -98,7 +99,8 @@ test('dock and panel share a stream per session, discard unrelated snapshots and
   const signals: AbortSignal[] = [];
   const controls: string[] = [];
   const snapshot = { sessionId: 'a', revision: 1, preset: 'latest', panelVisible: true, usableWindow: 1000, input: 250,
-    savedTokens: 50, logicalInput: 300, cost: { usage: {} }, records: {} };
+    savedTokens: 50, logicalInput: 300, cacheHitRate: .8, cacheObservedRequests: 1, cacheObservedInput: 500,
+    requests: 2, cost: { usage: {} }, records: {} };
   const app = harness({ penroDashboard: {
     async *follow(_id: string, signal: AbortSignal) {
       signals.push(signal);
@@ -124,6 +126,7 @@ test('dock and panel share a stream per session, discard unrelated snapshots and
     const strip = app.view(entry.type, entry.props)();
     const title = find(strip, el => el.type === 'button').props.title;
     assert.match(title, /25%/);
+    assert.match(title, /缓存命中 80% \(部分回执\)/);
     assert.doesNotMatch(title, /30%|\$/);
     const panelEntry = app.view(app.slots[panel].component, a)();
     const render = app.view(panelEntry.type, panelEntry.props);

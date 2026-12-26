@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPiExtension, deferStaleThreshold, phantomLengthThreshold } from '../integrations/pi.ts';
@@ -217,6 +218,8 @@ test('Pi footer and optional panel follow the session without recording usage tw
   assert.equal(widgets.length, disabled);
   await run('widget on');
   assert.match(panel()[0], /peak 42\.1K/);
+  assert.match(status(), /cache 5% \(1\/2 metered\)/);
+  assert.match(panel()[0], /cache 5% \(1\/2 metered\)/);
   assert.match(panel()[2], /reqs 2/);
   hooks.session_shutdown({}, ctx);
   assert.equal(statuses.at(-1), undefined);

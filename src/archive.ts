@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import { resolvePreset, type Preset } from './presets.ts';
 import { basename, join, resolve } from 'node:path';
 import {
@@ -10,7 +11,7 @@ import {
   statSync,
   lstatSync,
 } from 'node:fs';
-import { estimateNodeTokens, estimateTextTokens as tokens } from './measure.ts';
+import { estimateNodeTokens, estimateTextTokens as tokens, fitsTokenBudget } from './measure.ts';
 import { firstToolCall, textBlocks } from './content.ts';
 import { isReceiptContent } from './context-map.ts';
 import { evidenceCodec } from './evidence.ts';
@@ -238,6 +239,10 @@ export function replaceRanges(
     groups = core.view(),
     ids = groups.map((g) => g.id),
     self = groups.at(-1);
+  // selectRange validates bounds. Resolve each selected ID in O(1), retaining
+  // the original first-match behavior even for noncanonical host projections.
+  const byId = new Map<string, Group>();
+  for (const group of groups) if (!byId.has(group.id)) byId.set(group.id, group);
   if (
     callId !== undefined &&
     (!callId ||
@@ -263,7 +268,7 @@ export function replaceRanges(
     )
       throw Error('Invalid range');
     const end = change.end_id ?? change.start_id;
-    const chosen = selectRange(ids, change.start_id, end).map((id) => groups[ids.indexOf(id)]);
+    const chosen = selectRange(ids, change.start_id, end).map((id) => byId.get(id)!);
     for (const group of chosen) {
       if (!group.complete || seen.has(group.id)) throw Error('Overlapping or incomplete groups');
       if (group === latest) throw Error('Latest user request is protected');
@@ -341,13 +346,13 @@ export function replaceRanges(
       const semantic = group.messages?.[0]?.role === 'user' || (next && target && next !== target);
       if (
         part.length &&
-        (rec.first_line > last + 2 || rec.first_line <= last || (semantic && tokens(part.join('\n')) >= 1000))
+        (rec.first_line > last + 2 || rec.first_line <= last || (semantic && !fitsTokenBudget(part.join('\n'), 999)))
       )
         flush();
       const begin = part.length && rec.first_line === last + 2 ? last + 1 : rec.first_line;
       for (let pos = begin; pos <= rec.last_line; pos++) {
         const line = lines[pos - 1];
-        if (part.length && tokens([...part, line, ''].join('\n')) > 2048) flush();
+        if (part.length && !fitsTokenBudget([...part, line, ''].join('\n'), 2048)) flush();
         if (!part.length) {
           first = pos;
           start = group.id;

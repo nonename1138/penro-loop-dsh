@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import type { PolicyOptions } from './presets.ts';
 export type PriceRates = [number, number, number]; // [uncachedIn, cachedIn, output] per 1M
 export type CompactionCommitEvent = {
@@ -63,6 +64,13 @@ export type ModelCost = { input: number; cacheRead: number; output: number; cach
 export function normalizeModelId(model?: string): string {
   const bare = model?.toLowerCase().split('/').at(-1) ?? '';
   if (!bare || Object.hasOwn(MODEL_CATALOG, bare)) return bare;
+  // Some hosts decorate a model ID with a context size, e.g. name-20251017[128k].
+  // Never infer an unknown model's prices from a family name, or use the label as capacity.
+  const undecorated = bare.replace(/\[[1-9]\d*[km]\]$/, '');
+  if (undecorated !== bare) {
+    const key = Object.hasOwn(MODEL_CATALOG, undecorated) ? undecorated : undecorated.replace(SNAPSHOT_SUFFIX, '');
+    if (Object.hasOwn(MODEL_CATALOG, key)) return key;
+  }
   return bare.replace(SNAPSHOT_SUFFIX, '');
 }
 export function resolvePricingCliff(model?: string): number | undefined {

@@ -43,6 +43,8 @@ export interface DashboardData {
     compactionSavedTokens?: number;
     offloadSavedTokens?: number;
     cacheHitRate?: number;
+    cacheObservedRequests?: number;
+    cacheObservedInput?: number;
     requests?: number;
     presetChoices?: Array<{
         value: DashboardPreset;

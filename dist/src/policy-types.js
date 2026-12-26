@@ -29,6 +29,14 @@ export function normalizeModelId(model) {
     const bare = model?.toLowerCase().split('/').at(-1) ?? '';
     if (!bare || Object.hasOwn(MODEL_CATALOG, bare))
         return bare;
+    // Some hosts decorate a model ID with a context size, e.g. name-20251017[128k].
+    // Never infer an unknown model's prices from a family name, or use the label as capacity.
+    const undecorated = bare.replace(/\[[1-9]\d*[km]\]$/, '');
+    if (undecorated !== bare) {
+        const key = Object.hasOwn(MODEL_CATALOG, undecorated) ? undecorated : undecorated.replace(SNAPSHOT_SUFFIX, '');
+        if (Object.hasOwn(MODEL_CATALOG, key))
+            return key;
+    }
     return bare.replace(SNAPSHOT_SUFFIX, '');
 }
 export function resolvePricingCliff(model) {

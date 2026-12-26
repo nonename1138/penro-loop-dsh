@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import type { PolicyOptions } from './presets.ts';
 export type PriceRates = [number, number, number];
 export type CompactionCommitEvent = {

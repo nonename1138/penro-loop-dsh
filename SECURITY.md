@@ -6,7 +6,7 @@ The DSH bundle stores plaintext in the local DSH home, separated by session. Win
 
 ## Reporting a vulnerability
 
-Use [GitHub private vulnerability reporting](https://github.com/muzhi-xie/penro-loop/security/advisories/new) for sensitive findings. Include the affected version, preset, impact and minimal steps using synthetic data. If private reporting is unavailable, [open an issue](https://github.com/muzhi-xie/penro-loop/issues/new) requesting a private channel. Keep exploit details, credentials, raw transcripts and identifying paths out of public issues.
+Use [GitHub private vulnerability reporting](https://github.com/nonename1138/penro-loop-dsh/security/advisories/new) for sensitive findings. Include the affected version, preset, impact and minimal steps using synthetic data. If private reporting is unavailable, [open an issue](https://github.com/nonename1138/penro-loop-dsh/issues/new) requesting a private channel. Keep exploit details, credentials, raw transcripts and identifying paths out of public issues. This fork owns reports about its modifications. If an issue is confirmed to originate upstream, use the upstream project’s private reporting channel.
 
 ## Trust boundaries
 

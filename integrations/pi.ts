@@ -1,6 +1,7 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, openSync, closeSync, readSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { createPiBudgetResolver, piAgentDirectory } from './pi-budget.ts';
 import { join } from 'node:path';
 import {
   PenroLoop,
@@ -204,6 +205,8 @@ function tokens(n: number) {
 export function createPiExtension(options: PiOptions = {}) {
   return (pi: Host) => {
     const fallback = randomUUID();
+    const agentDir = piAgentDirectory(options.agentDir);
+    const budget = createPiBudgetResolver(agentDir);
     let pendingPrefix: { core: PenroLoop; ids: string[]; kept: string } | undefined;
     let active: PenroLoop | undefined,
       identity = '',
@@ -219,7 +222,10 @@ export function createPiExtension(options: PiOptions = {}) {
       const title = `Penro[${core.preset}]`;
       const input = `${tokens(stats.input ?? 0)}/${tokens(window)}`;
       const peak = stats.peakInput !== undefined ? ` (peak ${tokens(stats.peakInput)})` : '';
-      const cachePct = stats.cacheHitRate !== undefined ? ` · cache ${Math.round(stats.cacheHitRate * 100)}%` : '';
+      const coverage = stats.cacheObservedRequests < stats.requests
+        ? ` (${stats.cacheObservedRequests}/${stats.requests} metered)` : '';
+      const cachePct = stats.cacheHitRate !== undefined ? ` · cache ${Math.round(stats.cacheHitRate * 100)}%${coverage}`
+        : coverage ? ` · cache n/a${coverage}` : '';
       const offload = stats.bash_ingress_offload_count
         ? `offload ${stats.bash_ingress_offload_count} (-${tokens(stats.bash_ingress_saved_tokens)})`
         : 'offload 0';
@@ -247,24 +253,19 @@ export function createPiExtension(options: PiOptions = {}) {
           (action ? ' · ' + action : ''),
       ]);
     }
+    function modelSettings(ctx: Host, model = ctx.model) {
+      const window = model?.contextWindow ?? 128000;
+      return {
+        model: model?.id ?? options.model, cost: model?.cost ?? options.cost,
+        usableWindow: budget.usable(window, options, pi, ctx.cwd, model),
+      };
+    }
     function coreFor(ctx: Host, start?: Host) {
       const session =
         ctx.sessionManager?.getSessionId?.() ?? ctx.sessionManager?.getHeader?.()?.id ?? fallback;
-      const window = ctx.model?.contextWindow ?? 128000;
-      const dirFor = (id: string) =>
-        sessionDirectory(
-          options.agentDir ?? process.env.PI_CODING_AGENT_DIR ?? join(homedir(), '.pi', 'agent'),
-          id,
-          options.storageRoot,
-        );
+      const dirFor = (id: string) => sessionDirectory(agentDir, id, options.storageRoot);
       const directory = dirFor(session);
-      const settings = {
-        model: ctx.model?.id ?? options.model,
-        cost: ctx.model?.cost ?? options.cost,
-        usableWindow:
-          options.usableWindow ??
-          window - (options.reserveTokens ?? Math.min(16000, Math.floor(window / 2))),
-      };
+      const settings = modelSettings(ctx);
       if (!active || identity !== directory) {
         const workspace = ctx.cwd ?? process.cwd();
         if (
@@ -303,11 +304,17 @@ export function createPiExtension(options: PiOptions = {}) {
       }
     }
     on('session_start', (event, ctx) => {
+      budget.reload();
       refresh(ctx, coreFor(ctx, event));
     });
     on('model_select', (event, ctx) => {
       // A model selection can precede session_start, which owns fork initialization.
-      if (active) refresh(ctx, active, event.model?.contextWindow);
+      if (!active) return;
+      const id = ctx.sessionManager?.getSessionId?.() ?? ctx.sessionManager?.getHeader?.()?.id ?? fallback;
+      if (sessionDirectory(agentDir, id, options.storageRoot) !== identity) return;
+      const selected = event.model ?? ctx.model;
+      if (selected) active.updateModel(modelSettings(ctx, selected));
+      refresh(ctx, active, selected?.contextWindow);
     });
     on('session_shutdown', (_, ctx) => {
       panel = false;

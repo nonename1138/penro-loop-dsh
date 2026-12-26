@@ -13,7 +13,7 @@ Distributed under the Apache License, Version 2.0 (see LICENSE).
 This community adaptation does not imply endorsement by the upstream
 authors or DeepSeek.
 
-Desktop adaptation based on the user-supplied ebea307 optimization branch.
+Desktop adaptation based on the ebea307 optimization branch.
 Some integration and UI code is adapted from the community project at
 https://github.com/Tranquillitatis-Lab/dsh-penro-loop (641d6bc).
 Changes include DSH 0.3.0-rc.2 support, Windows storage and path handling,
@@ -43,3 +43,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Independent DSH Desktop edition 1.2.0 (frozen preview 1.1.0-dsh.7),
+based on nonename1138/penro-loop-dsh
+(f9bea15) and selected public design changes from muzhi-xie/penro-loop
+(9cff6bd, version 1.2.1). See CHANGELOG.md and docs/MODIFICATIONS.md for the modifications.
+Not a release by either upstream, Pi or DeepSeek.

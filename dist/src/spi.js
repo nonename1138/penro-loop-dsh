@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import { fidelityContract, policySettings } from "./presets.js";
 export { lightModel, resolvePreset } from "./presets.js";
 import { resolve } from 'node:path';
@@ -39,6 +40,7 @@ export class PenroLoop {
     billed = 0;
     requests = 0;
     peakInput = 0;
+    cacheObservedRequests = 0;
     cachedInputTotal = 0;
     cachedHitTotal = 0;
     lastCached;
@@ -160,6 +162,7 @@ export class PenroLoop {
         this.billed += cost;
         this.peakInput = Math.max(this.peakInput, input);
         if (usage.cached !== undefined) {
+            this.cacheObservedRequests++;
             this.cachedInputTotal += input;
             this.cachedHitTotal += cached;
             this.lastCached = cached;
@@ -215,6 +218,10 @@ export class PenroLoop {
             compactionSavedTokens: this.compactionSavedTokens,
             savedTokens,
             logicalInput: this.engine.latest !== undefined ? this.engine.latest + savedTokens : undefined,
+            // Token-weighted over accepted receipts with an explicit cached count, including zero.
+            // Unreported cache usage is unknown. Do not divide by input from all requests.
+            cacheObservedRequests: this.cacheObservedRequests,
+            cacheObservedInput: this.cachedInputTotal,
             cacheHitRate: this.cachedInputTotal > 0 ? this.cachedHitTotal / this.cachedInputTotal : undefined,
             lastCached: this.lastCached,
             requests: this.requests,

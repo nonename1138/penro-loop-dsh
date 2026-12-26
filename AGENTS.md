@@ -25,4 +25,4 @@ Run `npm install` to build the ESM exports. During iteration run `node --test te
 | [Presets](src/presets.ts), [policy](src/context-policy.ts) and [estimators](src/policy-estimators.ts) | Expected costs, decisions, and priors | Approved preset revision | Preserve released rules in Git |
 | [Replay data](scripts/fixtures/) | Numeric observations for the [offline checks](scripts/verify_paper_v1_invariants.ts) | New independent trace | Preserve original observations in place |
 
-No persistent task record is active. Source modules use descriptive lowercase names and tests use `*.test.ts`. The Pi adapter lives in `integrations/pi.ts`, and the DeepSeek Harness (`dsh >=0.3.0-rc.4`) Cordis bundle adapter lives in `integrations/dsh.ts` with `cordis.patch.yml`.
+No persistent task record is active. Source modules use descriptive lowercase names and tests use `*.test.ts`. The Pi adapter lives in `integrations/pi.ts`, and the DeepSeek Harness (exact supported versions in `engines.dsh`) Cordis bundle adapter lives in `integrations/dsh.ts` with `cordis.patch.yml`.

@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import { programReads, syncWithoutView } from "../src/runtime.js";
 import { atomicWritePrivate } from "../src/journal-io.js";
 import { randomUUID } from 'node:crypto';
@@ -14,6 +15,7 @@ import { PenroLoop, sessionDirectory, } from "../src/spi.js";
 import { summaryMessage, receiptMessage } from "../src/prompts.js";
 import { formatHits } from "../src/lookup.js";
 import { tool } from "../src/tool.js";
+import { checkedDshToolArgs, dshToolActions } from "./dsh-tool-validation.js";
 import { textBlocks } from "../src/content.js";
 const OUTBOX_FILE = 'dsh-outbox-v1.json';
 function readOutbox(directory) {
@@ -538,9 +540,8 @@ function alreadySpilledByHost(text) {
     return /\[.*omitted.*spill|Full output saved to:|read this file directly for omitted lines\.|^\s*<path>[^<]+<\/path>|full output (?:is )?saved to (?:a )?file/i.test(text);
 }
 const presets = ['latest', 'paper-v1', 'experimental'];
-const actions = ['find', 'replace', 'status', 'read', 'recover', 'preset', 'freeze', 'unfreeze', 'panel'];
 const parameters = { ...tool.schema, properties: { ...tool.schema.properties,
-        action: { type: 'string', enum: actions }, id: { type: 'string', maxLength: 64 },
+        action: { type: 'string', enum: dshToolActions }, id: { type: 'string', maxLength: 64 },
         offset: { type: 'integer', minimum: 0 }, preset: { type: 'string', enum: presets }, panel: { type: 'boolean' },
     } };
 function archivePage(content, nextOffset) {
@@ -1080,11 +1081,7 @@ export function createDshPlugin(defaults = {}) {
             },
             async execute(args, exec) {
                 exec.signal?.throwIfAborted();
-                const input = args;
-                if (!input || typeof input !== 'object' || !actions.includes(input.action) ||
-                    Object.keys(input).some((k) => !Object.hasOwn(parameters.properties, k))) {
-                    throw Error('Invalid penro_context arguments');
-                }
+                const input = checkedDshToolArgs(args);
                 const session = exec?.agent?.session;
                 if (!session)
                     throw Error('penro_context requires an active DSH session');
@@ -1096,8 +1093,6 @@ export function createDshPlugin(defaults = {}) {
                 if (input.action === 'status')
                     return { status: 'ok', text: JSON.stringify(snapshot(state)) };
                 if (input.action === 'read' || input.action === 'recover') {
-                    if (input.action === 'recover' && (typeof input.id !== 'string' || !/^[rx]\d{6,16}$/.test(input.id)))
-                        throw Error('Invalid group ID');
                     let result;
                     if (input.action === 'read') {
                         const part = readOutputPage(state.core, input.id, input.offset);
@@ -1129,7 +1124,7 @@ export function createDshPlugin(defaults = {}) {
                 // Flush any unapplied surface edit before computing the current map.
                 flushPendingSurfaceCommit(session, state);
                 const before = state.core.sync(sessionMessages(session, state));
-                if (input.action === 'find' && !('changes' in input)) {
+                if (input.action === 'find') {
                     const self = before.find((n) => n.messages?.some((m) => m.calls?.includes(String(callId))));
                     const text = `self_id: ${self?.id ?? 'unavailable'}\n${formatHits(state.core.find(input.queries)) || 'No matching current groups.'}`;
                     return {
@@ -1137,9 +1132,6 @@ export function createDshPlugin(defaults = {}) {
                         text,
                         ...(self?.id ? { self_id: self.id } : {}),
                     };
-                }
-                if (input.action !== 'replace' || 'queries' in input) {
-                    throw Error('Invalid penro_context action');
                 }
                 if (state.frozen) {
                     throw Error('Penro Loop is frozen for this session. Existing summaries remain active while new messages pass through untouched. Run /penro unfreeze to resume.');

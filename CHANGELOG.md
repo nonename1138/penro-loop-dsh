@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.0] — independent DSH Desktop edition
+
+This release names the frozen independent 1.1.0-dsh.7 build as 1.2.0. It is not the upstream Penro Loop project's release. See [comparison and limitations](docs/comparison-v1.2.0.md). The DSH cumulative cost panel may reprice historical requests after model changes or restart; its totals are not reliable bills. No unverified runtime fixes are included.
+
+- Resolve narrowly defined model-window decorations without guessing family prices; report the scope of partially metered cache observations.
+- Align Pi with the active host compaction reserve and per-model overrides; refresh budget and rates on model selection. Preserve the personal fallback and isolated branch/session behavior.
+- Validate DSH requests per action before session hydration; preserve existing controls and idempotent valid edits.
+- Reduce repeated work in fold preparation while retaining evidence, ordering, and detached public results; add regression and performance probes.
+- Verify offline packaging with actual imports, real tokenization, local fold and reopen. Correct host/version guidance and clarify rollback limits.
+
 ## [1.1.0-dsh.6]
 
 - Recognize DSH 0.4.0-rc.1 and use its default context headroom, as in 0.4.0-alpha.2. Preserve explicit user budgets and the earlier alpha.1 fallback.

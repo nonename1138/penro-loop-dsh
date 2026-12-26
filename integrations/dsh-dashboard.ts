@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 /**
  * Adapted from the Apache-2.0 DSH dashboard and controls by Nicholas023.
  * The optimized engine owns the archive. RPC callers supply session-local
@@ -64,6 +65,8 @@ export interface DashboardData {
   compactionSavedTokens?: number;
   offloadSavedTokens?: number;
   cacheHitRate?: number;
+  cacheObservedRequests?: number;
+  cacheObservedInput?: number;
   requests?: number;
   presetChoices?: Array<{ value: DashboardPreset; label?: string; description?: string }>;
   counters?: {
@@ -465,7 +468,7 @@ function normalizeData(data: unknown, sessionId: string): Omit<DashboardSnapshot
   const busy = booleanOrUndefined(data.busy); if (busy !== undefined) out.busy = busy;
   const pending = booleanOrUndefined(data.pending); if (pending !== undefined) out.pending = pending;
   const problem = stringOrUndefined(data.problem); if (problem !== undefined) out.problem = problem;
-  for (const key of ['input', 'peakInput', 'logicalInput', 'savedTokens', 'compactionSavedTokens', 'offloadSavedTokens', 'requests'] as const) {
+  for (const key of ['input', 'peakInput', 'logicalInput', 'savedTokens', 'compactionSavedTokens', 'offloadSavedTokens', 'requests', 'cacheObservedRequests', 'cacheObservedInput'] as const) {
     const number = nonnegative(data[key]);
     if (number !== undefined) out[key] = number;
   }
@@ -880,7 +883,8 @@ export function dashboard(state: DisplayState, options: HostOptions = {}): Dashb
     busy: !!(state.busy || state.coord?.locked), frozen, pending, problem,
     input: t.input, peakInput: t.peakInput, logicalInput: t.logicalInput, savedTokens: t.savedTokens,
     compactionSavedTokens: t.compactionSavedTokens, offloadSavedTokens: t.bash_ingress_saved_tokens,
-    cacheHitRate: t.cacheHitRate, requests: t.requests,
+    cacheHitRate: t.cacheHitRate, cacheObservedRequests: t.cacheObservedRequests,
+    cacheObservedInput: t.cacheObservedInput, requests: t.requests,
     counters: {
       compactions: t.compaction_count, localCompactions: t.local_compaction_count,
       nativeCompactions: t.native_compaction_count, append: t.append_count, fold: t.fold_count, delete: t.delete_count,
