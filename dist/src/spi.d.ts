@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import { type PolicyOptions, type PresetInput } from './presets.ts';
 export { lightModel, resolvePreset, type Preset, type PresetInput, type RentCost } from './presets.ts';
 import { syncWithoutView } from './runtime.ts';
@@ -43,6 +44,7 @@ export declare class PenroLoop {
     private billed;
     private requests;
     private peakInput;
+    private cacheObservedRequests;
     private cachedInputTotal;
     private cachedHitTotal;
     private lastCached;
@@ -98,6 +100,8 @@ export declare class PenroLoop {
         compactionSavedTokens: number;
         savedTokens: number;
         logicalInput: number | undefined;
+        cacheObservedRequests: number;
+        cacheObservedInput: number;
         cacheHitRate: number | undefined;
         lastCached: number | undefined;
         requests: number;

@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 /** Penro Loop for DSH. Wire format based on Nicholas023's Apache-2.0 adapter. */
 window.__ModuleLoader__.load({
   id: 'penro-loop',
@@ -34,6 +35,9 @@ window.__ModuleLoader__.load({
       local: ['Penro 压缩', 'Penro edits'], native: ['DSH 压缩', 'DSH compactions'],
       offloadSaved: ['转存释放', 'From offloads'], compactSaved: ['压缩释放', 'From edits'],
       reclaimHint: ['累计释放的 Token 不等于账单节省量。', 'Reclaimed tokens measure freed space. Billing depends on actual usage.'],
+      cacheReceipts: ['报告缓存的请求 / 有用量回执的请求', 'Requests reporting cache / usage receipts'],
+      cacheDenominator: ['命中率分母（已观测输入 Token）', 'Hit-rate denominator (observed input tokens)'],
+      partialCache: ['部分回执', 'partial coverage'],
       usage: ['用量明细', 'Usage details'], uncachedInput: ['未命中缓存的输入', 'Uncached input'], cachedInput: ['缓存读取', 'Cache reads'], cacheWrite: ['缓存写入', 'Cache writes'], output: ['模型输出', 'Output'],
       reported: ['服务商上报费用', 'Reported cost'], estimate: ['估算费用', 'Estimated cost'], baseline: ['未整理时估算费用', 'Estimated baseline'], savings: ['预计节省', 'Est. savings'],
       'pricing.custom': ['自定义单价', 'Custom rates'], 'pricing.model': ['模型配置单价', 'Configured model rates'], 'pricing.reference': ['内置参考单价', 'Built-in reference rates'],
@@ -343,9 +347,14 @@ window.__ModuleLoader__.load({
       return h('span', { className: 'pn-live' }, h('i', { className: 'pn-dot', 'data-state': level, 'aria-hidden': true }), t(level));
     }
     const ratio = d => d?.usableWindow > 0 && n(d.input) ? d.input / d.usableWindow : undefined;
+    function cacheMetric(t, d) {
+      const value = pct(d.cacheHitRate);
+      return n(d.cacheObservedRequests) && n(d.requests) && d.cacheObservedRequests < d.requests
+        ? value + ' (' + t('partialCache') + ')' : value;
+    }
     function dockValues(t, d, showCost) {
       return [
-        [t('window'), pct(ratio(d))], [t('saved'), tokens(d.savedTokens)], [t('cache'), pct(d.cacheHitRate)],
+        [t('window'), pct(ratio(d))], [t('saved'), tokens(d.savedTokens)], [t('cache'), cacheMetric(t, d)],
         [t('compactions'), number(d.counters?.localCompactions)], [t('offloads'), number(d.counters?.offloads)],
         ...(showCost && n(d.cost?.savedUsd) ? [[t('savings'), money(d.cost.savedUsd)]] : []),
       ].map(pair => pair.join(' '));
@@ -379,11 +388,13 @@ window.__ModuleLoader__.load({
         div('pn-stack pn-group', row(bold(t('window')), small(n(used) ? `${tokens(used)} / ${tokens(d.usableWindow)}` : t('noData'))),
           n(fraction) && row(h('span', { className: 'pn-big' }, pct(fraction)), small(t('input'))),
           n(fraction) && div('pn-bar', h('span', { style: { width: `${Math.min(100, Math.max(0, fraction * 100))}%` }, 'data-warning': fraction >= 1 })),
-          div('pn-grid pn-split', ...[['saved', tokens(d.savedTokens), number(d.savedTokens)], ['cache', pct(d.cacheHitRate)],
+          div('pn-grid pn-split', ...[['saved', tokens(d.savedTokens), number(d.savedTokens)], ['cache', cacheMetric(t, d)],
             ['local', number(c.localCompactions)], ['offloads', number(c.offloads)]].map(([key, value, title]) =>
             h('div', { title }, small(t(key)), div('pn-big', value)))),
           h('details', null, h('summary', null, t('usage')),
             stack(facts(t, [['input', number(d.input)], ['logical', number(d.logicalInput)], ['peak', number(d.peakInput)], ['requests', number(d.requests)],
+              ['cacheReceipts', n(d.cacheObservedRequests) && n(d.requests) ? d.cacheObservedRequests + ' / ' + d.requests : null],
+              ['cacheDenominator', n(d.cacheObservedInput) ? number(d.cacheObservedInput) : null],
               ['compactSaved', number(d.compactionSavedTokens)], ['offloadSaved', number(d.offloadSavedTokens)],
               ...['uncachedInput', 'cachedInput', 'cacheWrite', 'output'].map(key => [key, n(cost?.usage?.[key]) ? number(cost.usage[key]) : null])]),
             small(t('reclaimHint'))))),

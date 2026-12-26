@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import { readFileSync } from 'node:fs';
 import { replacementReceipt } from './prompts.ts';
 import { resolve } from 'node:path';
@@ -136,6 +137,12 @@ export class Runtime {
     this.state = candidate;
   }
 
+  // Transaction-local containers. Existing edits/facts are never mutated by a
+  // new edit; commit still serializes facts and snapshots metadata durably.
+  #editCandidate(): State {
+    return { ...this.state, nodes: { ...this.state.nodes }, edits: [...this.state.edits] };
+  }
+
   /** Anchor the correction at the current tail, leaving earlier summaries byte-for-byte intact. */
   appendCorrection(target: string, text: string, callId?: string) {
     const tail = this.view().at(-1);
@@ -146,7 +153,7 @@ export class Runtime {
       { start_id: tail.id, end_id: '@end', replacement_markdown: body },
     ], undefined, callId);
     if (!tail.complete) throw Error('Finish pending tools before correcting a summary');
-    const candidate = structuredClone(this.state);
+    const candidate = this.#editCandidate();
     const id = this.nextSummaryId(0);
     const node: Node = { id, text: body, complete: true, sources: [] };
     candidate.nodes[id] = node;
@@ -165,17 +172,22 @@ export class Runtime {
     rejectIdenticalSummary = false,
     explicitPreparation?: boolean,
   ): { messages: Node[]; commit: string; changes: Edit[] } {
-    const candidate = this.prepare(
-      changes,
-      undefined,
-      omittedCall,
-      activeCall,
-      receiptSuffix,
-      rejectIdenticalSummary,
-      explicitPreparation,
-    );
-    this.adopt(candidate.commit);
-    return { messages: this.view(), commit: candidate.commit, changes: candidate.changes };
+    const args = [changes, undefined, omittedCall, activeCall, receiptSuffix,
+      rejectIdenticalSummary, explicitPreparation] as const;
+    // A specialized Runtime may customize staging/adoption. Preserve virtual
+    // dispatch and the changes returned by its preparation rather than taking
+    // the standard-path shortcut for such consumers.
+    if (this.constructor !== Runtime || this.prepare !== defaultPrepare || this.adopt !== defaultAdopt ||
+        this.view !== defaultView) {
+      const staged = this.prepare(...args);
+      this.adopt(staged.commit);
+      return { messages: this.view(), commit: staged.commit, changes: staged.changes };
+    }
+    const commit = this.#prepareVersion(...args);
+    // Immediate replace needs the adopted view, not a second full snapshot of
+    // the merely prepared version. The published result remains caller-owned.
+    this.adopt(commit);
+    return { messages: this.view(), commit, changes: structuredClone(this.state.edits.slice(-changes.length)) };
   }
 
   prepare(
@@ -187,6 +199,25 @@ export class Runtime {
     rejectIdenticalSummary = false,
     explicitPreparation?: boolean,
   ): { messages: Node[]; commit: string; changes: Edit[] } {
+    const commit = this.#prepareVersion(changes, hostKey, omittedCall, activeCall, receiptSuffix,
+      rejectIdenticalSummary, explicitPreparation);
+    const saved = this.storage.readVersion(commit);
+    return {
+      messages: currentIds(saved).map((id) => ({ ...saved.nodes[id], commit })),
+      commit,
+      changes: saved.edits.slice(-changes.length),
+    };
+  }
+
+  #prepareVersion(
+    changes: Change[],
+    hostKey?: string,
+    omittedCall?: string,
+    activeCall?: string,
+    receiptSuffix = '',
+    rejectIdenticalSummary = false,
+    explicitPreparation?: boolean,
+  ): string {
     if (!changes.length)
       throw new Error(
         'Replacement not applied: changes is empty. Provide at least one change. Current context unchanged.',
@@ -289,7 +320,7 @@ export class Runtime {
           'Replacement not applied: each ordinary change resubmits exactly the same body for a single current summary. No retained content would change; only preparation would be removed. Current context is unchanged. Continue the user task; do not cosmetically rewrite the summary just to bypass this check.',
         );
     }
-    const candidate = structuredClone(this.state);
+    const candidate = this.#editCandidate();
     if (omittedCall) candidate.omittedCalls = [...(candidate.omittedCalls ?? []), omittedCall];
     const summaries: Node[] = [];
     for (const { sources, text, evidence } of prepared) {
@@ -312,13 +343,7 @@ export class Runtime {
             explicitPreparation === true,
           ) + receiptSuffix,
       };
-    const commit = this.storage.commit(candidate, summaries);
-    const saved = this.storage.readVersion(commit);
-    return {
-      messages: currentIds(saved).map((id) => ({ ...saved.nodes[id], commit })),
-      commit,
-      changes: saved.edits.slice(-changes.length),
-    };
+    return this.storage.commit(candidate, summaries);
   }
 
   adopt(commit: string): void {
@@ -446,3 +471,5 @@ export class Runtime {
     storage.seed(child, this.storage);
   }
 }
+
+const { prepare: defaultPrepare, adopt: defaultAdopt, view: defaultView } = Runtime.prototype;

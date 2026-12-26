@@ -1,7 +1,8 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import { resolvePreset } from "./presets.js";
 import { basename, join, resolve } from 'node:path';
 import { mkdirSync, readFileSync, writeFileSync, symlinkSync, existsSync, realpathSync, statSync, lstatSync, } from 'node:fs';
-import { estimateNodeTokens, estimateTextTokens as tokens } from "./measure.js";
+import { estimateNodeTokens, estimateTextTokens as tokens, fitsTokenBudget } from "./measure.js";
 import { firstToolCall, textBlocks } from "./content.js";
 import { isReceiptContent } from "./context-map.js";
 import { evidenceCodec } from "./evidence.js";
@@ -226,6 +227,12 @@ export function replaceRanges(core, prefix, changes, callId, measure, preset = r
     if (!Array.isArray(changes) || !changes.length)
         throw Error('No selected changes');
     const root = core.storage.directory, groups = core.view(), ids = groups.map((g) => g.id), self = groups.at(-1);
+    // selectRange validates bounds. Resolve each selected ID in O(1), retaining
+    // the original first-match behavior even for noncanonical host projections.
+    const byId = new Map();
+    for (const group of groups)
+        if (!byId.has(group.id))
+            byId.set(group.id, group);
     if (callId !== undefined &&
         (!callId ||
             !self ||
@@ -244,7 +251,7 @@ export function replaceRanges(core, prefix, changes, callId, measure, preset = r
             ![change.start_id, change.end_id === undefined ? change.start_id : change.end_id].every((id) => typeof id === 'string' && /^[rx]\d{6,}$/.test(id)))
             throw Error('Invalid range');
         const end = change.end_id ?? change.start_id;
-        const chosen = selectRange(ids, change.start_id, end).map((id) => groups[ids.indexOf(id)]);
+        const chosen = selectRange(ids, change.start_id, end).map((id) => byId.get(id));
         for (const group of chosen) {
             if (!group.complete || seen.has(group.id))
                 throw Error('Overlapping or incomplete groups');
@@ -322,12 +329,12 @@ export function replaceRanges(core, prefix, changes, callId, measure, preset = r
             const next = targetOf(group), anchor = anchorOf(group);
             const semantic = group.messages?.[0]?.role === 'user' || (next && target && next !== target);
             if (part.length &&
-                (rec.first_line > last + 2 || rec.first_line <= last || (semantic && tokens(part.join('\n')) >= 1000)))
+                (rec.first_line > last + 2 || rec.first_line <= last || (semantic && !fitsTokenBudget(part.join('\n'), 999))))
                 flush();
             const begin = part.length && rec.first_line === last + 2 ? last + 1 : rec.first_line;
             for (let pos = begin; pos <= rec.last_line; pos++) {
                 const line = lines[pos - 1];
-                if (part.length && tokens([...part, line, ''].join('\n')) > 2048)
+                if (part.length && !fitsTokenBudget([...part, line, ''].join('\n'), 2048))
                     flush();
                 if (!part.length) {
                     first = pos;

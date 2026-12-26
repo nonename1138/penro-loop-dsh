@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import { programReads, syncWithoutView } from '../src/runtime.ts';
 import { atomicWritePrivate } from '../src/journal-io.ts';
 import { randomUUID } from 'node:crypto';
@@ -24,6 +25,7 @@ import {
 import { summaryMessage, receiptMessage } from '../src/prompts.ts';
 import { formatHits } from '../src/lookup.ts';
 import { tool } from '../src/tool.ts';
+import { checkedDshToolArgs, dshToolActions } from './dsh-tool-validation.ts';
 import { textBlocks } from '../src/content.ts';
 
 // Only the host-owned Cordis/DSH event boundary is dynamic. Zero runtime imports of DSH packages.
@@ -623,9 +625,8 @@ function alreadySpilledByHost(text: string): boolean {
 }
 
 const presets = ['latest', 'paper-v1', 'experimental'];
-const actions = ['find', 'replace', 'status', 'read', 'recover', 'preset', 'freeze', 'unfreeze', 'panel'];
 const parameters = { ...tool.schema, properties: { ...tool.schema.properties,
-  action: { type: 'string', enum: actions }, id: { type: 'string', maxLength: 64 },
+  action: { type: 'string', enum: dshToolActions }, id: { type: 'string', maxLength: 64 },
   offset: { type: 'integer', minimum: 0 }, preset: { type: 'string', enum: presets }, panel: { type: 'boolean' },
 } };
 
@@ -1098,11 +1099,7 @@ export function createDshPlugin(defaults: DshOptions = {}) {
       },
       async execute(args: unknown, exec: Host) {
         exec.signal?.throwIfAborted();
-        const input = args as Host;
-        if (!input || typeof input !== 'object' || !actions.includes(input.action) ||
-            Object.keys(input).some((k) => !Object.hasOwn(parameters.properties, k))) {
-          throw Error('Invalid penro_context arguments');
-        }
+        const input = checkedDshToolArgs(args) as Host;
         const session = exec?.agent?.session;
         if (!session) throw Error('penro_context requires an active DSH session');
         const state = stateFor(session, exec.agent);
@@ -1111,7 +1108,6 @@ export function createDshPlugin(defaults: DshOptions = {}) {
         if (['replace','find','recover'].includes(input.action)) assertCurrent(state);
         if (input.action === 'status') return { status: 'ok', text: JSON.stringify(snapshot(state)) };
         if (input.action === 'read' || input.action === 'recover') {
-          if (input.action === 'recover' && (typeof input.id !== 'string' || !/^[rx]\d{6,16}$/.test(input.id))) throw Error('Invalid group ID');
           let result: string;
           if (input.action === 'read') {
             const part = readOutputPage(state.core, input.id, input.offset);
@@ -1141,7 +1137,7 @@ export function createDshPlugin(defaults: DshOptions = {}) {
         flushPendingSurfaceCommit(session, state);
         const before = state.core.sync(sessionMessages(session, state));
 
-        if (input.action === 'find' && !('changes' in input)) {
+        if (input.action === 'find') {
           const self = before.find((n) => n.messages?.some((m) => m.calls?.includes(String(callId))));
           const text = `self_id: ${self?.id ?? 'unavailable'}\n${formatHits(state.core.find(input.queries)) || 'No matching current groups.'}`;
           return {
@@ -1151,9 +1147,6 @@ export function createDshPlugin(defaults: DshOptions = {}) {
           };
         }
 
-        if (input.action !== 'replace' || 'queries' in input) {
-          throw Error('Invalid penro_context action');
-        }
         if (state.frozen) {
           throw Error(
             'Penro Loop is frozen for this session. Existing summaries remain active while new messages pass through untouched. Run /penro unfreeze to resume.',

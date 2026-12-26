@@ -1,3 +1,4 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import { type Preset } from './presets.ts';
 import type { Node as Group } from './messages.ts';
 export declare function cue(group: Group): string;

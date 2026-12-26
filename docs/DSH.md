@@ -1,6 +1,6 @@
 # Penro Loop 桌面版使用说明
 
-适用于 DeepSeek Harness `0.4.0-alpha.1`，版本 `1.1.0-dsh.3`。核心取自用户提供的 `ebea307`。界面和配置通信参考社区适配版，来源和改动见包内 NOTICE。
+这是基于个人适配版的独立增强包，不是上游官方发行。精确包版本与支持的 DeepSeek Harness 预发布版本见包内 `package.json` 的 `version`、`engines.dsh`。完整步骤见[离线安装与退回](upgrade-zh.md)。界面和配置通信参考社区适配版，来源和改动见包内 NOTICE。
 
 ## 如何使用
 
@@ -25,6 +25,12 @@ Penro 按实际用量、缓存成本、重读和预计后续工作计算整理�
 
 面板以最近一次输入量除以 Penro 决策用的输入预算来显示占用率。默认预算参考当前模型窗口、输出预留和该版宿主的自动压缩阈值，因此它与旁边 DSH 显示的完整窗口占用率可能不同。手动指定的可用窗口只影响 Penro。已有会话按宿主历史恢复统计，重启后重新学习短期状态。分叉的已有请求费用归父会话。切换策略保留历史和用量，重新学习策略参数。
 
+### 如何读缓存与价格
+
+缓存命中率是**明确报告缓存用量的有效回执**中，命中 Token 数除以输入 Token 数；不是所有请求的平均百分比。例如，第一笔输入 500、命中 400，第二笔输入 500 但未报告缓存：面板显示 **80%（部分回执）**，用量明细为 **1 / 2** 次、分母 **500**。第二笔若明确报告零命中，则显示 **40%**，分母为 **1,000**。没有可用分母时显示“—”。没有任何有效用量回执的请求不在这些计数里。
+
+已知模型可带宿主前缀、日期快照和末尾窗口标签，例如 `provider/deepseek-v4-flash[128k]`；这只帮助识别参考价卡，不从名称猜测可用窗口，也不代表实时价格。显式单价和有效宿主报价仍优先。默认 `latest` 的 λ 仍为 1；高保守度可显式配置，`lightModel` 为预设组合，不会因为模型名含有“flash”而自动生效。
+
 ## 查原文与退出
 
 打开 **会话面板 → Penro Loop → 档案**，点开一个摘要，再选 **原始来源** 下的某条记录。长内容可以翻页。面板查阅不会向会话发送消息。模型也能用 `penro_context` 的 `find` 查当前组，`recover` 按组 ID 取回原始消息，`read` 按转存文件名读全文。长结果按返回的 offset 继续。`replace` 需单独执行，保留最近的用户请求、宿主指令和记忆上下文。空值代表从当前视图移除旧内容。历史仍保存在本机。
@@ -37,9 +43,9 @@ Penro 按实际用量、缓存成本、重读和预计后续工作计算整理�
 
 本补丁仅提供离线候选包，不会替你更新现有安装。升级前先停写并备份。迁移时把交付包中的 `penro-loop` 文件夹完整解压到长期保留的本地目录，在同版本 DSH 中安装这个本地插件目录。若 DSH 建立本地链接，请保留该目录。无需升级宿主。相同包名的其他分支应先核对来源和档案位置，避免混装。
 
-开发验证使用 Node.js 22.18 以上版本和 Python 3.10 以上版本。源码目录中执行 `npm ci --ignore-scripts`、`npm run build`、`npm run typecheck`、`npm test`、`npm run verify:paper` 和 `npm run verify:latest`。在该版 DSH 桌面环境中执行 `npm run verify:desktop` 可使用真实宿主和离线脚本响应检查工具、重启、分叉及压缩，无需提供模型密钥。
+开发验证使用 Node.js 22.18 以上版本和 Python 3.10 以上版本。源码目录中执行 `npm ci --ignore-scripts`、`npm run build`、`npm run typecheck`、`npm test`、`npm run verify:paper` 和 `npm run verify:latest`。仓库自带的 `npm run verify:desktop` 仅接受 **0.4.0-alpha.1 Electron Desktop** 的验证环境，用脚本模型响应检查工具、重启、分叉及压缩；不要把这个检查入口的限制误作插件仅支持 alpha.1。新版宿主阈值不同，不能直接把 alpha.1 的固定输入重放预期套到 alpha.2/rc.1。
 
-**Message identity on DSH rc.2.** The host may commit two messages with the
+**Message identity on recorded DSH events** (including legacy events; see the manifest for installable host releases). The host may commit two messages with the
 same message ID, even with identical text. Penro keeps the first legacy ID
 and identifies later independent occurrences by their immutable event
 sequence within this session. Replaying the same event does not add a group.
@@ -53,3 +59,6 @@ automatically migrated. Keep that archive and the original DSH session log.
 Use a fresh archive root to reconstruct what the host log still proves; this
 cannot recover unrecorded local-only artifacts or retroactively correct an
 old host edit. Opening a correct new archive needs no special setup.
+
+### 1.2.0 已知计量限制
+切换模型或重启后，历史未知模型的请求可能被重新计价，造成累计金额变化；不要以面板累计金额作为真实账单。缓存命中显示以明确提供缓存字段的有效回执为分母，注意覆盖数。具体反例见 [对照报告](comparison-v1.2.0.md)。

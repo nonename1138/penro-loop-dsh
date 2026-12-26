@@ -12,6 +12,7 @@ export declare const syncWithoutView: unique symbol;
 export declare const programReads: WeakMap<object, (tool: string) => (path: string) => void>;
 export declare const borrowPolicyView: (runtime: Runtime) => Node[];
 export declare class Runtime {
+    #private;
     readonly storage: Storage;
     nextSummaryId(offset: number): string;
     private state;

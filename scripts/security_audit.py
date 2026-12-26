@@ -1,5 +1,7 @@
+# Modified in the independent DSH Desktop edition (v1.2.0): review exact historical generated transitions.
 """Offline publication gate. Print locations only, never matched credentials."""
 from collections import Counter
+from hashlib import sha256
 from math import log2
 from pathlib import Path
 import argparse
@@ -79,12 +81,208 @@ def scan(line, location, check_email=True):
 
 def check_path(name, location):
     scan(name, location)
-    if bad_path.search(name) or name.startswith("dist/") and location.startswith("history:"):
+    if bad_path.search(name):
         hits.add(("artifact", location))
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=ROOT).decode(errors="replace")
+    return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=ROOT).decode(errors="replace")
+
+
+
+# Historical compiled output is normally an artifact finding. The only exception
+# is an individually reviewed Git object transition. Content/path/secret checks
+# still run over every history line, including those generated files.
+generated_manifest = "scripts/approved_generated_history.json"
+# Changes to this reviewed list require a separate policy review.
+reviewed_manifest_sha256 = "".join(("c8d2b08d", "d0e906a7", "1b511329", "d078a119", "08b52346", "d7bfb299", "c663da6b", "ab700eb9"))
+generated_path = re.compile(r"dist/(?:src|integrations)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+(?:\.js|\.d\.ts)")
+oid_pattern = re.compile(r"[0-9a-f]{40}")
+zero_oid = "0" * 40
+
+
+def git_raw(*args):
+    return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=ROOT)
+
+
+def exact_hash(parts, size):
+    # Public, reviewed object identifiers use canonical short chunks so the
+    # ordinary leak scanner need not exempt any line or metadata file.
+    if (not isinstance(parts, list) or len(parts) != size // 8
+            or not all(isinstance(x, str) and re.fullmatch(r"[0-9a-f]{8}", x) for x in parts)):
+        raise ValueError("invalid object identifier")
+    return "".join(parts)
+
+
+def strict_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
+
+def raw_edge(commit, parent):
+    # NUL-delimited raw plumbing, no quoting ambiguity/rename heuristics.
+    args = ["diff-tree", "--no-commit-id", "-r", "--no-renames", "--no-abbrev", "--raw", "-z"]
+    args += [parent, commit] if parent else ["--root", commit]
+    data = git_raw(*args)
+    if not data:
+        return {}
+    parts = data.split(b"\0")
+    if parts[-1] or len(parts) % 2 != 1:
+        raise ValueError("invalid raw diff")
+    rows = {}
+    for head, path_bytes in zip(parts[:-1:2], parts[1:-1:2]):
+        fields = head.decode("ascii").split()
+        if (len(fields) != 5 or not re.fullmatch(r":[0-7]{6}", fields[0])
+                or not re.fullmatch(r"[0-7]{6}", fields[1])
+                or not oid_pattern.fullmatch(fields[2]) or not oid_pattern.fullmatch(fields[3])
+                or not re.fullmatch(r"[A-Z]", fields[4])):
+            raise ValueError("invalid raw entry")
+        path = path_bytes.decode("utf-8", errors="surrogateescape")
+        if not path or path in rows:
+            raise ValueError("invalid raw path")
+        rows[path] = (fields[0][1:], fields[1], fields[2], fields[3], fields[4])
+    return rows
+
+
+def load_generated_reviews(graph):
+    file = ROOT / generated_manifest
+    if not file.exists() and not file.is_symlink():
+        # A standalone fixture or older repository has no exceptions.
+        return {}, []
+    if is_alias(file) or not file.is_file():
+        raise ValueError("invalid manifest file")
+    data = file.read_bytes()
+    if sha256(data).hexdigest() != reviewed_manifest_sha256:
+        raise ValueError("unreviewed manifest bytes")
+    doc = json.loads(data.decode("utf-8"), object_pairs_hook=strict_object)
+    if (not isinstance(doc, dict) or set(doc) != {"schema", "reviewed"}
+            or type(doc["schema"]) is not int or doc["schema"] != 1
+            or not isinstance(doc["reviewed"], list) or not doc["reviewed"]):
+        raise ValueError("invalid manifest schema")
+    approved = {}
+    replay = []
+    verified_blobs = {}
+    for group in doc["reviewed"]:
+        if (not isinstance(group, dict)
+                or set(group) != {"commit", "parent", "distTree", "permitExactMergeReplay", "paths"}
+                or type(group["permitExactMergeReplay"]) is not bool
+                or not isinstance(group["paths"], list) or not group["paths"]):
+            raise ValueError("invalid review group")
+        commit = exact_hash(group["commit"], 40)
+        parent = exact_hash(group["parent"], 40)
+        dist_tree = exact_hash(group["distTree"], 40)
+        if (commit not in graph or parent not in graph[commit] or (commit, parent) in approved
+                or git("rev-parse", "--verify", f"{commit}:dist").strip() != dist_tree
+                or git("cat-file", "-t", dist_tree).strip() != "tree"):
+            raise ValueError("unverified commit/parent/tree")
+        actual = {path: record for path, record in raw_edge(commit, parent).items()
+                  if path.startswith("dist/")}
+        expected = {}
+        for entry in group["paths"]:
+            if not isinstance(entry, list) or len(entry) != 6:
+                raise ValueError("invalid review entry")
+            path, old_mode, old_parts, old_digest, new_parts, new_digest = entry
+            if (not isinstance(path, str) or not generated_path.fullmatch(path) or path in expected
+                    or old_mode not in ("000000", "100644")):
+                raise ValueError("invalid generated path/mode")
+            old = exact_hash(old_parts, 40)
+            new = exact_hash(new_parts, 40)
+            if new == zero_oid or (old_mode == "000000") != (old == zero_oid):
+                raise ValueError("invalid generated transition")
+            status = "A" if old_mode == "000000" else "M"
+            expected[path] = (old_mode, "100644", old, new, status)
+            if expected[path] != actual.get(path):
+                raise ValueError("unverified raw transition")
+            if old == zero_oid and old_digest is not None:
+                raise ValueError("unexpected old blob")
+            for oid, parts in [(new, new_digest)] + ([(old, old_digest)] if old != zero_oid else []):
+                digest = exact_hash(parts, 64)
+                if oid not in verified_blobs:
+                    verified_blobs[oid] = sha256(git_raw("cat-file", "blob", oid)).hexdigest()
+                if verified_blobs[oid] != digest:
+                    raise ValueError("unverified generated bytes")
+            # Do not bless arbitrary content merely by giving it a compiler-like
+            # name: require the exact pinned release tree and source module.
+            source = path[5:].removesuffix(".d.ts") if path.endswith(".d.ts") else path[5:].removesuffix(".js")
+            if git("cat-file", "-t", f"{commit}:{source}.ts").strip() != "blob":
+                raise ValueError("missing corresponding source")
+        if expected != actual:
+            raise ValueError("review group differs from generated transition")
+        approved[(commit, parent)] = expected
+        if group["permitExactMergeReplay"]:
+            if graph[commit] != [parent]:
+                raise ValueError("expected direct reviewed source commit")
+            replay.append((parent, commit, dist_tree, expected))
+    return approved, replay
+
+
+def ancestor(graph, target, tip):
+    seen = set()
+    stack = [tip]
+    while stack:
+        item = stack.pop()
+        if item == target:
+            return True
+        if item not in seen:
+            seen.add(item)
+            stack.extend(graph[item])
+    return False
+
+
+def replayed_merge(graph, commit, parent, replay):
+    # A normal PR merge may repeat the already-reviewed dist diff on the edge
+    # from the pinned main parent. Only allow a two-parent merge whose other
+    # parent descends from the reviewed direct commit and both its entire dist
+    # tree and the merge's dist tree are that exact reviewed object. This cannot
+    # authorize a cherry-pick, squash, novel conflict resolution or other blob.
+    if len(graph[commit]) != 2:
+        return {}
+    other = next((x for x in graph[commit] if x != parent), None)
+    for base, source, tree, paths in replay:
+        if parent != base or other is None or not ancestor(graph, source, other):
+            continue
+        try:
+            if all(git("rev-parse", "--verify", f"{rev}:dist").strip() == tree
+                   for rev in (commit, other)):
+                return paths
+        except subprocess.CalledProcessError:
+            # Missing required tree means no exemption.
+            continue
+    return {}
+
+
+def check_generated_history():
+    try:
+        if git("rev-parse", "--is-shallow-repository").strip() != "false":
+            raise ValueError("incomplete git history")
+        graph = {}
+        for line in git("rev-list", "--all", "--parents", "HEAD").splitlines():
+            row = line.split()
+            if not row or not all(oid_pattern.fullmatch(oid) for oid in row) or row[0] in graph:
+                raise ValueError("invalid git graph")
+            graph[row[0]] = row[1:]
+        if any(parent not in graph for parents in graph.values() for parent in parents):
+            raise ValueError("incomplete git parent")
+        approved, replay = load_generated_reviews(graph)
+        for commit, parents in graph.items():
+            for parent in parents or [None]:
+                expected = approved.get((commit, parent))
+                if expected is None:
+                    expected = replayed_merge(graph, commit, parent, replay)
+                for index, (path, record) in enumerate(raw_edge(commit, parent).items(), 1):
+                    # Do not reveal potentially identifying names in findings.
+                    location = f"history-generated:{commit[:8]}:{parent[:8] if parent else 'root'}:{index}"
+                    check_path(path, location)
+                    if path.startswith("dist/") and record != expected.get(path):
+                        hits.add(("artifact", location))
+    except (OSError, ValueError, TypeError, UnicodeError, subprocess.CalledProcessError):
+        # An invalid/missing object or malformed policy must fail closed; no
+        # generated-history exceptions are claimed in an incomplete traversal.
+        hits.add(("artifact", "history-generated verification failed"))
 
 
 def targets(value):
@@ -229,7 +427,8 @@ def main(argv=None):
         elif path.is_file():
             for number, line in enumerate(path.read_bytes().decode(errors="replace").splitlines(), 1):
                 scan(line, f"{location}:{number}")
-    history = git("log", "--all", "-p", "--full-history", "-m", "--no-ext-diff",
+    check_generated_history()
+    history = git("log", "--all", "HEAD", "-p", "--full-history", "-m", "--no-ext-diff",
                   "--no-textconv", "--no-color", "--format=%x00commit %h %an %ae %cn %ce%n%B")
     in_diff = False
     for number, line in enumerate(history.splitlines(), 1):
