@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.0-dsh.6]
+
+- Recognize DSH 0.4.0-rc.1 and use its default context headroom, as in 0.4.0-alpha.2. Preserve explicit user budgets and the earlier alpha.1 fallback.
+
 ## [1.1.0-dsh.4]
 
 - Resolve nested DSH searches to the enclosing group. Count successful archive rereads once and prevent pure recovery output from being archived again. Mixed output keeps its normal size protection.
