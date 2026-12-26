@@ -11,7 +11,7 @@
 - **Keep out of this public repo**: internal engineering TODOs, unvalidated architecture drafts, unpublished research tracks or internal codenames, raw private experiment logs, local paths, and internal infrastructure details.
 - **Promotion bar**: keep unvalidated behavioral changes out of the default `latest` preset until measured on real trajectories.
 
-Run `npm install` to build the ESM exports. During iteration run `node --test tests/runtime.test.ts` or the affected test file. Before merging or publishing, run `npm run build`, `npm run typecheck`, `npm test`, `npm run verify:paper`, `npm run verify:latest`, `node examples/custom-agent-loop.ts`, and `python3 scripts/security_audit.py` (must report `0 hits`), and manually review the diff against the public boundary above.
+Run `npm install` to build the ESM exports. During iteration run `node --test tests/runtime.test.ts` or the affected test file. Before merging or publishing, run `npm run build`, `npm run typecheck`, `npm test`, `npm run verify:paper`, `npm run verify:latest`, `node examples/custom-agent-loop.ts`, and `python3 scripts/security_audit.py` (must report `0 hits`), and manually review the diff against the public boundary above. The [generated-history policy](docs/generated-history-audit.md) permits only independently reviewed exact generated transitions; any policy or manifest expansion requires explicit maintainer authorization and separate review. Never weaken content scanning, skip checks, rewrite existing history, or treat a broad path/merge rule as an exception.
 
 ## Authoritative record index
 

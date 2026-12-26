@@ -1,5 +1,7 @@
+/*! Modified in the independent DSH Desktop edition (v1.2.0): generated-history audit regression coverage. */
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,7 +27,7 @@ import sys
 from pathlib import Path
 from scripts import security_audit as audit
 audit.ROOT = Path(sys.argv[1]).resolve()
-audit.git = lambda *args: "" if args[0] == "ls-files" else sys.argv[2]
+audit.git = lambda *args: "false" if args[0] == "rev-parse" else "" if args[0] in ("ls-files", "rev-list") else sys.argv[2]
 sys.exit(audit.main(sys.argv[3:]))
 `, root, history, ...args], {
       encoding: 'utf8',
@@ -168,4 +170,143 @@ sys.exit(audit.main(sys.argv[2:]))
   const leaked = audit();
   assert.equal(leaked.status, 1);
   assert.match(leaked.stderr, /entry\.js:1 \[identity\]/);
+});
+
+// These are real disposable Git graphs rather than mocked history text.
+function generatedFixture(t: TestContext) {
+  const { root, workspace, write } = fixture(t);
+  const git = (...args: string[]) => {
+    const res = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+    assert.equal(res.status, 0, res.stderr);
+    return res.stdout.trim();
+  };
+  let fixturePolicyDigest = '';
+  const audit = (...args: string[]) => spawnSync('python3', ['-B', '-c', [
+    'import sys',
+    'from pathlib import Path',
+    'from scripts import security_audit as audit',
+    'audit.ROOT = Path(sys.argv[1]).resolve()',
+    'audit.reviewed_manifest_sha256 = sys.argv[2]',
+    'sys.exit(audit.main(sys.argv[3:]))',
+  ].join('\n'), root, fixturePolicyDigest, ...args], { encoding: 'utf8' });
+  const chunks = (x: string) => x.match(/.{8}/g)!;
+  const digest = (x: string) => createHash('sha256').update(x).digest('hex');
+  const generated = "export const value = 'reviewed-fixture-marker';\n";
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.name', 'Test contributor');
+  git('config', 'user.email', 'test@example.com');
+  mkdirSync(join(root, 'src'));
+  write('src/entry.ts', generated);
+  write('skills/readme.md', '# Synthetic fixture\n');
+  git('add', '.');
+  git('commit', '-qm', 'base');
+  const base = git('rev-parse', 'HEAD');
+  git('checkout', '-qb', 'reviewed');
+  mkdirSync(join(root, 'dist', 'src'), { recursive: true });
+  write('dist/src/entry.js', generated);
+  git('add', 'dist');
+  git('commit', '-qm', 'reviewed compile');
+  const donor = git('rev-parse', 'HEAD');
+  const blob = git('rev-parse', 'HEAD:dist/src/entry.js');
+  const doc = { schema: 1, reviewed: [{
+    commit: chunks(donor), parent: chunks(base),
+    distTree: chunks(git('rev-parse', 'HEAD:dist')),
+    permitExactMergeReplay: true,
+    paths: [['dist/src/entry.js', '000000', chunks('0'.repeat(40)), null, chunks(blob), chunks(digest(generated))]],
+  }] };
+  mkdirSync(join(root, 'scripts'));
+  const manifest = () => write('scripts/approved_generated_history.json', JSON.stringify(doc, null, 1));
+  manifest();
+  fixturePolicyDigest = digest(JSON.stringify(doc, null, 1));
+  git('add', 'scripts');
+  git('commit', '-qm', 'precise history review');
+  return { root, workspace, git, audit, write, base, donor, doc, manifest, generated };
+}
+
+test('reviewed generated transitions and only an exact provenance-preserving PR merge are allowed', t => {
+  const { git, audit, workspace } = generatedFixture(t);
+  assert.equal(audit().status, 0, audit().stderr);
+  const terms = join(workspace, 'deny');
+  writeFileSync(terms, 'literal:reviewed-fixture-marker\n');
+  const denied = audit('--extra-terms', terms);
+  assert.equal(denied.status, 1);
+  assert.match(denied.stderr, /history:\d+ \[extra term\]/);
+  assert.doesNotMatch(denied.stderr, /reviewed-fixture-marker/);
+  git('checkout', '-q', 'main');
+  git('merge', '--no-ff', 'reviewed', '-m', 'reviewed PR');
+  assert.equal(audit().status, 0, audit().stderr);
+});
+
+test('an approved blob at a new path or in a new non-merge commit is not a review', t => {
+  const { git, audit, write, generated } = generatedFixture(t);
+  write('dist/src/copy with space.js', generated);
+  write('dist/src/样本-audit.js', generated);
+  git('add', 'dist');
+  git('commit', '-qm', 'new unknown path');
+  let checked = audit();
+  assert.equal(checked.status, 1);
+  assert.match(checked.stderr, /history-generated:.*\[artifact\]/);
+  write('dist/src/entry.js', generated + '// change\n');
+  git('add', 'dist');
+  git('commit', '-qm', 'unreviewed byte change');
+  write('dist/src/entry.js', generated);
+  git('add', 'dist');
+  git('commit', '-qm', 'same content in a new commit');
+  checked = audit();
+  assert.equal(checked.status, 1);
+  assert.match(checked.stderr, /history-generated:.*\[artifact\]/);
+});
+
+test('tampered manifest and non-exact merge conflict resolution fail closed', t => {
+  const { git, audit, write, doc, manifest, generated } = generatedFixture(t);
+  const oldEntry = doc.reviewed[0].paths[0][4] as string[];
+  const prior = oldEntry[0];
+  oldEntry[0] = '12345678';
+  manifest();
+  assert.equal(audit().status, 1);
+  assert.match(audit().stderr, /history-generated verification failed \[artifact\]/);
+  oldEntry[0] = prior;
+  manifest();
+  assert.equal(audit().status, 0, audit().stderr);
+  git('checkout', '-q', 'main');
+  git('merge', '--no-ff', '--no-commit', 'reviewed');
+  write('dist/src/entry.js', generated + '// conflict resolution changed output\n');
+  git('add', 'dist');
+  git('commit', '-qm', 'not identical generated merge');
+  const blocked = audit();
+  assert.equal(blocked.status, 1);
+  assert.match(blocked.stderr, /history-generated:.*\[artifact\]/);
+});
+
+test('an approved generated file never disables content checks or non-generated paths', t => {
+  const { git, audit, write } = generatedFixture(t);
+  write('dist/src/entry.js', 'sk-' + 'Z'.repeat(24));
+  write('dist/src/.env', 'synthetic fixture\n');
+  git('add', 'dist');
+  git('commit', '-qm', 'unknown generated content and forbidden file');
+  git('rm', 'dist/src/.env');
+  write('dist/src/entry.js', 'export const clean = true;\n');
+  git('add', 'dist');
+  git('commit', '-qm', 'remove fixtures');
+  const blocked = audit();
+  assert.equal(blocked.status, 1);
+  assert.match(blocked.stderr, /\[credential\]/);
+  assert.match(blocked.stderr, /\[artifact\]/);
+  assert.doesNotMatch(blocked.stderr, new RegExp('sk-' + 'Z'.repeat(24)));
+});
+
+test('a detached HEAD and new approved-manifest entries are not silently omitted', t => {
+  const { git, audit, write, generated, doc, manifest } = generatedFixture(t);
+  git('checkout', '-q', '--detach', 'HEAD');
+  write('dist/src/new-file.js', generated);
+  git('add', 'dist');
+  git('commit', '-qm', 'unreferenced new generated change');
+  const detached = audit();
+  assert.equal(detached.status, 1);
+  assert.match(detached.stderr, /history-generated:.*\[artifact\]/);
+  doc.reviewed.push(doc.reviewed[0]);
+  manifest();
+  const mutated = audit();
+  assert.equal(mutated.status, 1);
+  assert.match(mutated.stderr, /history-generated verification failed \[artifact\]/);
 });
