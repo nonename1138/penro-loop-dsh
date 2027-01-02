@@ -438,7 +438,7 @@ const ROOT_DESCRIPTOR: Descriptor = objectField(
     activeWorkHysteresis: numberField('Positive multiplier for the first active-work trigger (default 2). Frozen presets ignore it.', { min: 0 }),
     rentCost: RENT_DESCRIPTOR,
     fidelityContract: booleanField('Append the five-line fidelity contract to system instructions (ignored by paper-v1).'),
-    usableWindow: numberField('Usable input tokens after reserving the host output budget (default 112000).', { min: 1, step: 1 }),
+    usableWindow: numberField('Override the Penro input budget in tokens. Leave unset to use the model window and DSH version defaults.', { min: 1, step: 1 }),
     model: stringField('Model ID used for built-in pricing and pricing cliffs.'),
     cost: objectField(
       {

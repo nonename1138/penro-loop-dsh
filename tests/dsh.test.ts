@@ -235,6 +235,35 @@ test('program outcomes are bound to a successful parent, child and owning sessio
   assert.deepEqual([a.count(), b.count()], [1, 0]);
 });
 
+// Exercise the bridge through the same status tool that exposes the effective budget.
+test('DSH runtime versions select the correct pressure threshold and preserve explicit budgets', async t => {
+  const { workspace, directory } = tmpSession(t);
+  const current = '0.4.1-alpha.2';
+  async function budget(runtimeVersion: string | undefined, contextWindow = 131072,
+    overrides: { reserveTokens?: number; usableWindow?: number } = {}, maxTokens?: number) {
+    const h = createFakeCordis();
+    h.ctx.get = (key: string) => key === 'profileContext' ? { runtimeVersion } : undefined;
+    createDshPlugin({ dshHome: directory, ...overrides }).apply(h.ctx);
+    const session = new FakeDshSession(randomUUID(), workspace, () => {}, contextWindow);
+    const header = session.requestHeader()!;
+    session.requestHeader = () => ({ config: { ...header.config, maxTokens } });
+    const agent = { session };
+    await h.emit('agent/created', { agent });
+    const result = await h.tools.get('penro_context')!.execute({ action: 'status' }, { agent, callId: 'budget' });
+    return JSON.parse(result.text).usableWindow;
+  }
+  for (const version of ['0.4.0-alpha.2', '0.4.0-rc.1', current])
+    assert.equal(await budget(version), 98304, version);
+  for (const version of ['0.4.0-alpha.1', '0.4.1-alpha.20', undefined])
+    assert.equal(await budget(version), 49536, String(version));
+  assert.equal(await budget(current, 512000), 460800);
+  assert.equal(await budget(current, 65536), 32768);
+  assert.equal(await budget(current, 32768, {}, 4096), 28672);
+  assert.equal(await budget(current, 131072, {}, 48000), 98304);
+  assert.equal(await budget(current, 131072, { reserveTokens: 8192 }), 57344);
+  assert.equal(await budget(current, 131072, { reserveTokens: 8192, usableWindow: 70000 }), 70000);
+});
+
 test('DSH lifecycle: surfaceOp replacement, deletion, usage accounting, and uninstall survival', async (t) => {
   const { workspace, directory } = tmpSession(t);
   const { ctx, sections, tools, emit, emitSync, runPreStep } = createFakeCordis();

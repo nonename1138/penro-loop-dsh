@@ -1,4 +1,8 @@
-# Modification notice — independent DSH Desktop edition v1.2.0
+# Modification notice — independent DSH Desktop edition v1.2.1-dsh.1
+
+This local build extends v1.2.0 for DSH 0.4.1-alpha.2. Changes cover the host version selector, budget field description, manifests, verification and installation notes. The core and the Pi adapter are unchanged.
+
+## Modification notice — independent DSH Desktop edition v1.2.0
 
 Modified distribution of the Apache-2.0 Penro Loop project. Preserve all existing copyrights and licenses; see NOTICE and LICENSE. This edition is maintained independently by the fork contributors. The release carries the frozen 1.1.0-dsh.7 logic, with versioning, packaging, documentation and modification notices updated. Earlier fork changes remain identified in NOTICE/CHANGELOG and git history.
 

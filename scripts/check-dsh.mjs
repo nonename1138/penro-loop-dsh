@@ -15,7 +15,8 @@ const { LlmAdapter, CONTEXT_WINDOW_EXCEEDED_CODE, createUserMessage } = load('ll
 const { validateSessionLog } = load('session-store');
 const manifest = host('./package.json');
 assert.equal(manifest.name, '@deepseek-ai/dsh');
-assert.equal(manifest.version, '0.4.0-alpha.1');
+const legacyPressure = manifest.version === '0.4.0-alpha.1';
+assert.ok(legacyPressure || manifest.version === '0.4.1-alpha.2', `Unqualified Desktop test host ${manifest.version}`);
 const plugin = await import('penro-loop');
 assert.equal(plugin.name, 'penro-loop');
 assert.equal(typeof plugin.Config?.['~standard']?.validate, 'function');
@@ -131,6 +132,7 @@ async function checkPrograms({ ctx, session, ask }) {
 
 async function run(mode, check, id = sessionId, ptc = false) {
   const ctx = new Context();
+  ctx.provide('profileContext', { dir: root, runtimeVersion: manifest.version });
   const model = new Scripted();
   const errors = [];
   let handle;
@@ -326,10 +328,13 @@ try {
     console.log('PASS manual /compact, native checkpoint preserved once');
   }, randomUUID());
   await run('create', async ({ ctx, session, agent, ask, model }) => {
+    // Stay below the wide threshold, then cross the selected host’s narrow threshold.
+    const repetitions = legacyPressure ? 5500 : 9500;
     for (let turn = 0; turn < 4; turn++) {
-      await ask(`Earlier work ${turn}. ` + 'line of data. '.repeat(5500), text('Recorded.'));
+      await ask(`Earlier work ${turn}. ` + 'line of data. '.repeat(repetitions), text('Recorded.'));
     }
     assert.equal(model.requests.filter(r => r.purpose === 'compaction').length, 0);
+    if (!legacyPressure) assert.equal((await ctx.penroDashboard.read(session.id)).usableWindow, 256000 - 32768);
     agent.model.select({ provider: 'offline', model: 'narrow' });
     const result = await ask(latest, text('Prior work for the smaller model.'), text('Resumed on narrow.'));
     assert.equal(session.requestHeader().config.model, 'narrow');
@@ -338,10 +343,55 @@ try {
     assert.equal(model.requests.filter(r => r.purpose === 'compaction').length, 1);
     const status = await ctx.penroDashboard.read(session.id);
     assert.equal(status.model, 'narrow');
+    if (!legacyPressure) assert.equal(status.usableWindow, 112000 - 32768);
     assert.equal(status.counters.nativeCompactions, 1);
     assert.equal(status.counters.localCompactions, 0);
     console.log('PASS smaller model switch, one native summary, current prompt and route retained');
   }, randomUUID());
+  if (!legacyPressure) {
+    await run('create', async ({ ctx, session, agent, ask, model }) => {
+      await ask('Short history. '.repeat(120), text('Recorded.'));
+      agent.model.select({ provider: 'offline', model: 'narrow' });
+      const result = await ask(latest, text('Short history still fits.'));
+      assert.ok(includes(result, latest));
+      assert.equal(model.requests.filter(r => r.purpose === 'compaction').length, 0);
+      assert.equal((await ctx.penroDashboard.read(session.id)).usableWindow, 112000 - 32768);
+      console.log('PASS smaller model switch below threshold, no summary');
+    }, randomUUID());
+    await run('create', async ({ ctx, session, ask }) => {
+      await ask(evidence + ' old row'.repeat(500), text('Recorded.'));
+      // The next pre-step synchronizes completed history before a group is browsable.
+      await ask('Second task.', text('Recorded.'));
+      const { items } = await browse(ctx, session.id, { kind: 'groups' });
+      const start = items.find(g => g.text?.includes(evidence));
+      assert.ok(start);
+      const replacement = e => e.type === 'user/message' && e.data.source?.kind === 'penro-loop' && e.data.source.replacementId;
+      let denied = 0;
+      const allow = ctx.on('session/before-append', (s, e) => {
+        if (s === session && replacement(e)) {
+          denied++;
+          return Error('Synthetic rejection');
+        }
+      });
+      try {
+        const result = await ask(latest, call('denied-edit', { action: 'replace', changes: [
+          { start_id: start.id, text: summary },
+        ] }), text('Continuing.'));
+        assert.ok(includes(result, latest));
+        await ask('Still blocked.', text('Waiting.'));
+        assert.ok(denied >= 2);
+        assert.equal((await session.readEvents()).filter(replacement).length, 0);
+        assert.ok(includes(session.deriveMessages(), evidence));
+        assert.equal((await ctx.penroDashboard.read(session.id)).pending, true);
+      } finally { await allow(); }
+      const resumed = await ask('Approved now.', text('Done.'));
+      assert.ok(includes(resumed, summary) && includes(resumed, latest));
+      await ask('No duplicate.', text('Done.'));
+      assert.equal((await session.readEvents()).filter(replacement).length, 1);
+      assert.equal((await ctx.penroDashboard.read(session.id)).pending, false);
+      console.log('PASS repeated before-append veto, original retained, exactly one retry committed');
+    }, randomUUID());
+  }
   await run('create', async ({ ctx, session, ask }) => {
     const marker = `memory-${randomUUID()}`;
     const addMemory = ctx.on('agent/pre-step', async (_, next) => {
