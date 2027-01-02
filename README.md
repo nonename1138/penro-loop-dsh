@@ -1,6 +1,6 @@
 # Penro Loop
 
-**v1.2.1-dsh.2-candidate.1 · 本地兼容候选版（非上游或原 fork 正式发行）**。安装前核对本包 [package.json](package.json) 的 `version` / `engines.dsh`，并阅读[离线安装、验证与退回](docs/upgrade-zh.md)。面板与恢复见[中文说明](docs/DSH.md)。本包沿用个人版的档案布局；下方研究数据来自上游研究，不是本包的模型质量或实际账单测量。
+**v1.2.1-dsh.2-candidate.2 · 本地兼容候选版（非上游或原 fork 正式发行）**。安装前核对本包 [package.json](package.json) 的 `version` / `engines.dsh`，并阅读[离线安装、验证与退回](docs/upgrade-zh.md)。面板与恢复见[中文说明](docs/DSH.md)。本包沿用个人版的档案布局；下方研究数据来自上游研究，不是本包的模型质量或实际账单测量。
 
 - [原版 v1.2.0 下载](https://github.com/nonename1138/penro-loop-dsh/releases/tag/v1.2.0) · [客观测试对比、反例与限制 / Comparison and limitations](docs/comparison-v1.2.0.md)
 - 原版将冻结预览 1.1.0-dsh.7 定名为独立 1.2.0（不发布到官方项目/npm）。**DSH 累计金额在切模型或重启后可能错误重估历史用量，不得当作实际账单。** 缓存率只覆盖明确上报缓存字段的回执，须结合覆盖数和分母解释。不要把升级后的档案直接交给旧版或原版读者：它们可能无报错却显示空投影。停写并配套备份、按[受限导出流程](docs/upgrade-zh.md)回退。

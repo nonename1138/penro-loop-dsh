@@ -8,6 +8,9 @@ const fields = {
     recover: ['id', 'offset'], preset: ['preset'], freeze: [], unfreeze: [], panel: ['panel'],
 };
 export const dshToolActions = Object.keys(fields);
+export const dshToolPresets = ['latest', 'paper-v1', 'experimental'];
+// The DSH declaration cannot express the edit address pattern in src/tool.ts.
+const editId = (id) => typeof id === 'string' && /^[rx]\d{6,}$/.test(id);
 const knownFields = new Set(Object.values(fields).flat());
 const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const bad = (detail) => { throw new TypeError('Invalid penro_context arguments: ' + detail); };
@@ -60,8 +63,7 @@ export function checkedDshToolArgs(value) {
                     if (ch[flag] === null || ch[flag] === false || ch[flag] === undefined)
                         delete ch[flag];
                 }
-                if (typeof ch.start_id !== 'string' || !ch.start_id ||
-                    (ch.end_id !== undefined && typeof ch.end_id !== 'string') ||
+                if (!editId(ch.start_id) || (ch.end_id !== undefined && !editId(ch.end_id)) ||
                     (ch.text !== null && (typeof ch.text !== 'string' || !ch.text.trim())) ||
                     (ch.override !== undefined && typeof ch.override !== 'boolean') ||
                     (ch.correction !== undefined && typeof ch.correction !== 'boolean'))
@@ -83,7 +85,7 @@ export function checkedDshToolArgs(value) {
                 throw new TypeError('Invalid offset');
             break;
         case 'preset':
-            if (typeof input.preset !== 'string' || !['latest', 'paper-v1', 'experimental'].includes(input.preset))
+            if (typeof input.preset !== 'string' || !dshToolPresets.includes(input.preset))
                 return bad('unknown preset');
             break;
         case 'panel':

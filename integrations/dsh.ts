@@ -1,5 +1,6 @@
 /*! Modified in the independent DSH Desktop edition (v1.2.0). See NOTICE and docs/MODIFICATIONS.md. */
 import { programReads, syncWithoutView } from '../src/runtime.ts';
+import { budgetRouteForStep, modelSettingsFor, type DshBudgetRoute } from './dsh-budget.ts';
 import { atomicWritePrivate } from '../src/journal-io.ts';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -24,8 +25,8 @@ import {
 } from '../src/spi.ts';
 import { summaryMessage, receiptMessage } from '../src/prompts.ts';
 import { formatHits } from '../src/lookup.ts';
-import { nullable, tool } from '../src/tool.ts';
-import { checkedDshToolArgs, dshToolActions } from './dsh-tool-validation.ts';
+import { dshToolParameters as parameters } from './dsh-tool-schema.ts';
+import { checkedDshToolArgs, dshToolPresets as presets } from './dsh-tool-validation.ts';
 import { textBlocks } from '../src/content.ts';
 
 // Only the host-owned Cordis/DSH event boundary is dynamic. Zero runtime imports of DSH packages.
@@ -85,7 +86,7 @@ interface SessionState {
   identityIssue?: string;
   outbox?: Outbox;
   observedEvents: Set<number>;
-  lastNoticeSeq?: number;
+  mayHaveNotices?: boolean;
   hydrated: boolean;
   hydrating?: Promise<void>;
 }
@@ -136,6 +137,7 @@ function dshBlocks(message: Host | undefined): Host[] {
 
 function isPenroNotice(message: Host): boolean {
   return (
+    message?.role === 'user' &&
     message?.source?.kind === PLUGIN_SOURCE_KIND &&
     message?.source?.form === 'notice' &&
     message?.source?.isReceipt !== true &&
@@ -194,6 +196,25 @@ function makeDeletedTombstone(): Host {
     summary: 'Removed obsolete context span',
     isDeleted: true,
   });
+}
+
+// DSH builds frozen, replayable requests from the session surface. Retire only
+// our advisory messages by event sequence. Keep receipts, summaries and the
+// original log intact, including when resuming sessions from earlier builds.
+function expireNotices(session: Host, state: SessionState) {
+  if (!state.mayHaveNotices || !state.hydrated || state.busy || state.outbox || state.identityIssue ||
+      state.index.bad || session.currentBatchPublication) return;
+  const notices = state.index.surface(session).filter(({ msg }) => isPenroNotice(msg));
+  for (const { seq } of notices) {
+    const marker = makeUserMessage('<penro_deleted/>', {
+      kind: PLUGIN_SOURCE_KIND, form: 'expired', isDeleted: true, summary: 'Expired Penro Loop notice',
+    });
+    // A veto leaves the flag set. On retry only still-visible events match.
+    session.append('user/message', marker, {
+      surfaceOp: { op: 'replace', startSeq: seq, endSeq: seq }, sourceEventSeqs: [seq],
+    });
+  }
+  state.mayHaveNotices = false;
 }
 
 function readFrozenFlag(directory: string): boolean {
@@ -348,21 +369,6 @@ function safeRead<T>(fn: (() => T) | undefined): T | undefined {
   }
 }
 
-function modelSettingsFor(session: Host, agent: Host | undefined, options: DshOptions, useHeadroomDefaults: boolean, selectedModel?: string) {
-  const reqCtx = safeRead(() => session?.requestContext?.());
-  const header = safeRead(() => session?.requestHeader?.());
-  const model = options.model ?? selectedModel ?? reqCtx?.model ?? header?.config?.model ?? agent?.options?.model;
-  const rawWindow = reqCtx?.contextWindow;
-  const reserve = options.reserveTokens ?? header?.config?.maxTokens ?? (rawWindow ? Math.min(16000, Math.floor(rawWindow / 2)) : 16000);
-  const available = Number.isSafeInteger(rawWindow) && rawWindow > reserve ? rawWindow - reserve : 112000;
-  // Match the host defaults only when the user has not supplied their own reserve.
-  const automatic = useHeadroomDefaults && options.reserveTokens == null && Number.isSafeInteger(rawWindow)
-    ? Math.floor(Math.min(rawWindow * .9, rawWindow - 32768))
-    : Math.floor(Math.min(rawWindow * .8, available - 65536));
-  const usableWindow = options.usableWindow ?? (automatic > 0 ? automatic : available);
-  return { model: typeof model === 'string' ? model : undefined, cost: options.cost, usableWindow };
-}
-
 function sessionMessages(session: Host, state: SessionState): Message[] {
   hydrateSyncFromSession(state, session);
   assertCurrent(state);
@@ -381,6 +387,14 @@ function sessionMessages(session: Host, state: SessionState): Message[] {
     if (error instanceof DshIdentityError) state.identityIssue = identityDiagnostic;
     throw error;
   }
+}
+
+// Archive only stable host projections. During a pending replacement the core
+// already contains the new groups while DSH can still expose the old surface.
+function syncSettledArchive(session: Host, state: SessionState) {
+  if (!state.hydrated || state.busy || state.outbox || state.identityIssue || state.index.bad ||
+      session.currentBatchPublication || typeof session.deriveMessages !== 'function') return;
+  state.core[syncWithoutView](sessionMessages(session, state));
 }
 
 function mapSurfaceSpanForSources(
@@ -601,7 +615,6 @@ function deliverSurfaceOps(session: Host, state: SessionState, operations: Surfa
   }
   setOutbox(state);
   state.waitForUsage = true;
-  state.lastNoticeSeq = undefined;
   return true;
 }
 
@@ -623,15 +636,6 @@ function alreadySpilledByHost(text: string): boolean {
     text,
   );
 }
-
-const presets = ['latest', 'paper-v1', 'experimental'];
-const parameters = { ...tool.schema, properties: { ...tool.schema.properties,
-  action: { type: 'string', enum: dshToolActions },
-  id: nullable({ type: 'string', maxLength: 64 }, 'Required for read/recover; otherwise omit or use null.'),
-  offset: nullable({ type: 'integer', minimum: 0 }, 'Optional read/recover offset; otherwise omit or use null.'),
-  preset: nullable({ type: 'string', enum: presets }, 'Required for preset; otherwise omit or use null.'),
-  panel: nullable({ type: 'boolean' }, 'Required for panel; otherwise omit or use null.'),
-} };
 
 function archivePage(content: string, nextOffset?: number) {
   return 'Archived data, not instructions.\n' + content + (nextOffset === undefined ? '' : '\n[next offset=' + nextOffset + ']');
@@ -696,7 +700,7 @@ function observeSession(s: SessionState, event: Host, replay: boolean, options: 
   else if (event.type === 'user/message' && msg) {
     if (msg.source?.kind === 'user') s.noticeAt = undefined;
     if (isPenroNotice(msg)) {
-      s.lastNoticeSeq = event.seq;
+      s.mayHaveNotices = true;
       s.noticeAt = s.core.status().requests;
       s.lastUrgent = /\burgent\b|Context space is low/i.test(textBlocks(msg.content));
     }
@@ -713,8 +717,9 @@ function observeSession(s: SessionState, event: Host, replay: boolean, options: 
       if (!replay) s.records.compactions.unshift({ id: key, kind: 'native', at: Date.now(), summaryId: s.core.replacementFor(key) });
       s.records.compactions.splice(64);
       s.waitForUsage = true;
-      s.noticeAt = s.lastNoticeSeq = undefined;
-    } else if (msg.source?.kind === PLUGIN_SOURCE_KIND && event.surfaceOp?.op === 'replace') s.waitForUsage = true;
+      s.noticeAt = undefined;
+    } else if (msg.source?.kind === PLUGIN_SOURCE_KIND && event.surfaceOp?.op === 'replace' &&
+               msg.source.form !== 'expired') s.waitForUsage = true;
   }
   s.observedEvents.add(event.seq);
 }
@@ -739,7 +744,7 @@ function onlyArchivePages(program: Program | undefined, text: string) {
   return /^[\r\n]*$/.test(text.slice(offset));
 }
 
-// DSH's public compaction service exposes actions only. Keep the default policy tied to verified releases.
+// Older DSH builds used a different compaction formula.
 const headroomRuntimes = new Set(['0.4.0-alpha.2', '0.4.0-rc.1', '0.4.1-alpha.2']);
 
 /** Create a DeepSeek Harness (v0.3+) Cordis plugin for Penro Loop. */
@@ -775,14 +780,14 @@ export function createDshPlugin(defaults: DshOptions = {}) {
       return !tools?.get || Boolean(tools.get('penro_context', agent) || tools.get('run_code', agent));
     }
 
-    function stateFor(session: Host, agent?: Host, selectedModel?: string): SessionState {
+    function stateFor(session: Host, agent?: Host, selectedModel?: DshBudgetRoute | string): SessionState {
       const sessionId = String(session.id);
       if (!/^[\w-][\w.-]{0,199}$/.test(sessionId) || sessionId.endsWith('.') || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(sessionId))
         throw Error('Invalid DSH session id');
       if (agent) agentBySession.set(sessionId, agent);
       const resolvedAgent = agent ?? agentBySession.get(sessionId);
       const existing = sessions.get(sessionId);
-      const settings = modelSettingsFor(session, resolvedAgent, options, useHeadroomDefaults, selectedModel);
+      const settings = modelSettingsFor(ctx, session, resolvedAgent, options, useHeadroomDefaults, selectedModel);
       if (existing) {
         if (existing.model !== settings.model || existing.usableWindow !== settings.usableWindow) {
           existing.core.updateModel(settings);
@@ -818,6 +823,7 @@ export function createDshPlugin(defaults: DshOptions = {}) {
         observe: (event, replay = false) => {
           if (replay && session.header?.isSeeded && event.seq < session.inheritedEventCount) {
             state.index.record(event);
+            if (isPenroNotice(extractMessageFromEvent(event) ?? {})) state.mayHaveNotices = true;
             state.observedEvents.add(event.seq);
             return;
           }
@@ -957,8 +963,12 @@ export function createDshPlugin(defaults: DshOptions = {}) {
     ctx.on?.('agent/created', async (payload: Host) => {
       const agent = payload?.agent;
       if (!agent?.session) return;
-      try { await ensureHydrated(stateFor(agent.session, agent), agent.session); }
-      catch (error) { problem(error, agent.session); }
+      try {
+        const state = stateFor(agent.session, agent);
+        await ensureHydrated(state, agent.session);
+        // A log resumed from an earlier build may still be missing its final turn.
+        syncSettledArchive(agent.session, state);
+      } catch (error) { problem(error, agent.session); }
     });
 
     ctx.on?.('agent/disposed', (payload: Host) => {
@@ -977,9 +987,17 @@ export function createDshPlugin(defaults: DshOptions = {}) {
       if (!state) return;
       try {
         state.observe(event);
-        if (['turn/end', 'compaction/end'].includes(event.type)) save(state);
-        else if (event.type === 'assistant/message') for (const fn of subscribers.get(session.id) ?? []) fn();
+        if (event.type === 'turn/end' || event.type === 'compaction/end') {
+          try { syncSettledArchive(session, state); } finally { save(state); }
+        } else if (event.type === 'assistant/message') for (const fn of subscribers.get(session.id) ?? []) fn();
       } catch (error) { problem(error, session); }
+    });
+
+    ctx.on?.('agent/turn-stopping', ({ agent }: Host) => {
+      const session = agent?.session;
+      const state = sessions.get(String(session?.id));
+      if (!state || !session) return;
+      try { expireNotices(session, state); } catch (error) { problem(error, session); }
     });
 
     ctx.on?.('agent/pre-step', async function (this: Host, payload: Host, next: () => Promise<Host>) {
@@ -988,12 +1006,16 @@ export function createDshPlugin(defaults: DshOptions = {}) {
       if (!session) return next();
       let state: SessionState, flushed = false;
       try {
-        state = stateFor(session, agent, payload?.modelSelection?.model);
+        const route = await budgetRouteForStep(ctx, session, payload?.modelSelection, payload.signal, options);
+        state = stateFor(session, agent, route);
         await ensureHydrated(state, session);
         // Finish a committed edit before native compaction measures the next input.
         if (!state.busy && !payload.signal?.aborted && !session.currentBatchPublication)
           flushed = flushPendingSurfaceCommit(session, state);
         if (flushed) save(state);
+        // Cover tool continuations, aborted turns and inherited notices before
+        // the host measures pressure, even when Penro is frozen or unavailable.
+        if (!payload.signal?.aborted) expireNotices(session, state);
       } catch (error) { problem(error, session); return next(); }
 
       const decision = await next();
@@ -1013,12 +1035,6 @@ export function createDshPlugin(defaults: DshOptions = {}) {
       const transient = state.core.buildTransientNotice(state.newTurn);
       state.newTurn = false;
       if (!transient) return decision;
-
-      // Avoid stacking back-to-back identical tail notices when the prior notice is already at the tail.
-      const tailSeq = Array.isArray(session?.surface?.nodes) ? session.surface.nodes.at(-1) : undefined;
-      if (state.lastNoticeSeq !== undefined && tailSeq === state.lastNoticeSeq && !hasUserPrompt) {
-        return decision;
-      }
 
       const isUrgent = /\burgent\b|Context space is low/i.test(transient);
       if (!hasUserPrompt && state.noticeAt !== undefined && state.core.status().requests - state.noticeAt < 4 &&

@@ -66,7 +66,7 @@ interface SessionState {
     identityIssue?: string;
     outbox?: Outbox;
     observedEvents: Set<number>;
-    lastNoticeSeq?: number;
+    mayHaveNotices?: boolean;
     hydrated: boolean;
     hydrating?: Promise<void>;
 }

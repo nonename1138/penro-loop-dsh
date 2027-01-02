@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1-dsh.2-candidate.2] — DSH Desktop bridge
+
+- Restore typed PTC parameters for all nine actions and check unsupported schema constraints at execution time.
+- Synchronize completed turns and resumed sessions with the archive while protecting outstanding edits.
+- Retire expired reminders from later requests through logged, single-event surface replacements.
+- Follow global and provider/model pressure settings when available and preserve manual budget overrides.
+
 ## [1.2.1-dsh.2-candidate.1] — local Strict Schema / Nullable compatibility candidate
 
 - Adapt the nullable tool schema and empty directional placeholders from upstream v1.2.2 to this edition's existing nine-action DSH tool and two-action Pi tool.

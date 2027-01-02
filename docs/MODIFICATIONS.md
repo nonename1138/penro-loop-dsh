@@ -1,3 +1,9 @@
+# Modification notice — local DSH candidate v1.2.1-dsh.2-candidate.2
+
+Based on the preceding candidate. Changes cover the DSH bridge, its parameter
+and budget helpers, DSH tests, delivery metadata and documentation. The shared
+core, Pi adapter, desktop client and bundled dependencies are unchanged.
+
 # Modification notice — local compatibility candidate v1.2.1-dsh.2-candidate.1
 
 Based on the exact independent release v1.2.1-dsh.1. This candidate adapts

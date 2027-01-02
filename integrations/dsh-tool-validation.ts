@@ -8,6 +8,9 @@ const fields = {
   recover: ['id', 'offset'], preset: ['preset'], freeze: [], unfreeze: [], panel: ['panel'],
 } as const;
 export const dshToolActions = Object.keys(fields);
+export const dshToolPresets = ['latest', 'paper-v1', 'experimental'];
+// The DSH declaration cannot express the edit address pattern in src/tool.ts.
+const editId = (id: unknown) => typeof id === 'string' && /^[rx]\d{6,}$/.test(id);
 const knownFields = new Set<string>(Object.values(fields).flat());
 type DshAction = keyof typeof fields;
 type Args = Record<string, unknown>;
@@ -52,8 +55,7 @@ export function checkedDshToolArgs(value: unknown) {
         for (const flag of ['override', 'correction']) {
           if (ch[flag] === null || ch[flag] === false || ch[flag] === undefined) delete ch[flag];
         }
-        if (typeof ch.start_id !== 'string' || !ch.start_id ||
-            (ch.end_id !== undefined && typeof ch.end_id !== 'string') ||
+        if (!editId(ch.start_id) || (ch.end_id !== undefined && !editId(ch.end_id)) ||
             (ch.text !== null && (typeof ch.text !== 'string' || !ch.text.trim())) ||
             (ch.override !== undefined && typeof ch.override !== 'boolean') ||
             (ch.correction !== undefined && typeof ch.correction !== 'boolean')) return bad('invalid change fields');
@@ -72,7 +74,7 @@ export function checkedDshToolArgs(value: unknown) {
           !Number.isSafeInteger(input.offset) || input.offset < 0)) throw new TypeError('Invalid offset');
       break;
     case 'preset':
-      if (typeof input.preset !== 'string' || !['latest', 'paper-v1', 'experimental'].includes(input.preset)) return bad('unknown preset');
+      if (typeof input.preset !== 'string' || !dshToolPresets.includes(input.preset)) return bad('unknown preset');
       break;
     case 'panel':
       if (typeof input.panel !== 'boolean') return bad('panel must be boolean');

@@ -420,6 +420,47 @@ test('DSH lifecycle: surfaceOp replacement, deletion, usage accounting, and unin
   assert.equal(afterUninstall.at(-1)!.content[0].text, 'Continuing natively after uninstall.');
 });
 
+test('DSH retires old reminders on resume and retries only uncommitted replacements while frozen', async t => {
+  const { directory, workspace } = tmpSession(t);
+  const h = createFakeCordis();
+  let core!: PenroLoop;
+  createDshPlugin({ dshHome: directory, onCore: c => { core = c; } }).apply(h.ctx);
+  const session = new FakeDshSession(randomUUID(), workspace, (s, e) => h.emitSync('session/event', s, e));
+  const agent = { session };
+  const legacy = { kind: 'penro-loop', form: 'notice' };
+  const append = (message: AnyObj) => session.append('user/message', message, { surfaceOp: 'append' });
+  const prompt = userMsg('question before upgrade');
+  append(prompt);
+  const old = append({ ...userMsg('old reminder'), source: legacy });
+  const receipt = { ...userMsg('receipt'), source: { ...legacy, isReceipt: true } };
+  append(receipt);
+  const other = { ...userMsg('other'), source: { ...legacy, kind: 'stillwater-memory-context' } };
+  append(other);
+  const second = append({ ...userMsg('second reminder'), source: legacy });
+  session.append('assistant/message', { turn: 1, step: 1, message: assistantMsg([{ type: 'text', text: 'old answer' }]) },
+    { surfaceOp: 'append' });
+  session.append('turn/end', { turn: 1 });
+  await h.emit('agent/created', { agent });
+  assert.match(JSON.stringify(core.view()), /old answer/);
+  assert.doesNotMatch(JSON.stringify(core.view()), /reminder/);
+  await h.commands.get('penro')!.handler({ agent, rawInput: 'freeze' });
+  const original = session.append.bind(session);
+  session.append = (type, data, opts) => {
+    if (opts?.surfaceOp?.startSeq === second.seq) throw Error('synthetic expiry veto');
+    return original(type, data, opts);
+  };
+  await assert.rejects(h.runPreStep(agent, []), /synthetic expiry veto/);
+  session.append = original;
+  await h.runPreStep(agent, [userMsg('continued')]);
+  await h.runPreStep(agent, []);
+  const events = session.snapshotEvents();
+  assert.deepEqual(events.filter(e => e.surfaceOp?.op === 'replace').map(e => e.sourceEventSeqs), [[old.seq], [second.seq]]);
+  const live = session.deriveMessages();
+  assert.ok([prompt, receipt, other].every(message => live.includes(message)));
+  assert.ok(!live.includes(old.data) && !live.includes(second.data));
+  assert.equal(events[old.seq].data.content[0].text, 'old reminder');
+});
+
 test('DSH /penro freeze keeps existing summaries, suppresses notices/offloads/replaces, and persists across reload', async (t) => {
   const { workspace, directory } = tmpSession(t);
   const { ctx, sections, tools, commands, emit, emitSync, runPreStep, runPostExecute } = createFakeCordis();
@@ -472,7 +513,7 @@ test('DSH /penro freeze keeps existing summaries, suppresses notices/offloads/re
   // penro_context replace rejects while frozen
   const penroTool = tools.get('penro_context')!;
   await assert.rejects(
-    () => penroTool.execute({ action: 'replace', changes: [{ start_id: 'r000001', end_id: '@end', text: 'x' }] }, { callId: 'c2', agent }),
+    () => penroTool.execute({ action: 'replace', changes: [{ start_id: 'r000001', text: 'x' }] }, { callId: 'c2', agent }),
     /frozen/i,
   );
 

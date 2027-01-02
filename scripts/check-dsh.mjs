@@ -35,6 +35,7 @@ const overflow = Symbol('provider-confirmed overflow');
 const validate = async session => validateSessionLog(session.header, await session.readEvents(), session.inheritedEventCount);
 
 class Scripted extends LlmAdapter {
+  inputTokens = 1000;
   replies = [];
   requests = [];
   async resolveModel(provider, id) {
@@ -57,7 +58,7 @@ class Scripted extends LlmAdapter {
       ? { type: 'tool-call-delta', index: 0, id: block.id, name: block.name, argumentsDelta: block.arguments }
       : { type: 'text-delta', index: 0, text: block.text };
     yield { type: 'block-end', index: 0, block };
-    yield { type: 'usage', usage: { inputTokens: 1000, cacheReadTokens: 9000, cacheWriteTokens: 500, outputTokens: 200 } };
+    yield { type: 'usage', usage: { inputTokens: this.inputTokens, cacheReadTokens: 9000, cacheWriteTokens: 500, outputTokens: 200 } };
     yield { type: 'finish', reason: { kind: isTool ? 'tool-calls' : 'stop' } };
   }
 }
@@ -130,7 +131,7 @@ async function checkPrograms({ ctx, session, ask }) {
   console.log('PASS PTC grouped lookup, paged reads, description, expiry and mixed output');
 }
 
-async function run(mode, check, id = sessionId, ptc = false) {
+async function run(mode, check, id = sessionId, ptc = false, options = {}) {
   const ctx = new Context();
   ctx.provide('profileContext', { dir: root, runtimeVersion: manifest.version });
   const model = new Scripted();
@@ -142,7 +143,7 @@ async function run(mode, check, id = sessionId, ptc = false) {
       'compaction-basic', 'command-compact']) {
       if (ptc && name === 'tool-registry-native') continue;
       const pkg = load(name);
-      await ctx.plugin(pkg.default ?? pkg);
+      await ctx.plugin(pkg.default ?? pkg, name === 'compaction-basic' ? options.compaction : undefined);
     }
     if (ptc) mountPrograms(ctx);
     await ctx.plugin(load('session-persistence-jsonl'), { root: join(root, 'sessions') });
@@ -155,7 +156,7 @@ async function run(mode, check, id = sessionId, ptc = false) {
       execute: async () => payload,
     });
     if (mode !== 'removed') {
-      await ctx.plugin(plugin, { root: storageRoot });
+      await ctx.plugin(plugin, { root: storageRoot, ...options.penro });
     }
     await new Promise(resolve => setImmediate(resolve));
     handle = mode === 'create'
@@ -211,10 +212,80 @@ async function recover(ask, groupId, file) {
   assert.ok(content(messages.find(m => m.toolCallId === 'recover-original')).includes(evidence));
   assert.ok(content(messages.find(m => m.toolCallId === 'read-output')).includes(toolEvidence));
 }
+async function checkBridge() {
+  for (const ptc of [false, true]) {
+    const id = randomUUID();
+    const marker = randomUUID();
+    const visible = async ({ ctx, session }) => {
+      const { items } = await browse(ctx, session.id, { kind: 'groups', query: marker });
+      assert.ok(items.some(g => g.text?.includes('question-' + marker)));
+      assert.ok(items.some(g => g.text?.includes('answer-' + marker)));
+      return items.map(g => g.id);
+    };
+    let groups;
+    await run('create', async env => {
+      const messages = await env.ask('question-' + marker, text('answer-' + marker));
+      if (ptc) {
+        const sdk = messages.filter(m => m.role === 'system').map(content).join('\n');
+        assert.match(sdk, /tools\.penro_context: \(args: \{/);
+        assert.match(sdk, /end_id\?: string \| null/);
+        assert.match(sdk, /correction\?: boolean \| null/);
+      }
+      groups = await visible(env);
+      assert.deepEqual(await visible(env), groups);
+    }, id, ptc);
+    await run('resume', async env => assert.deepEqual(await visible(env), groups), id, ptc);
+  }
+  console.log('PASS typed PTC signature and immediate native/PTC archive on refresh and resume');
+
+  if (legacyPressure) return;
+  await run('create', async ({ ctx, session, agent, ask }) => {
+    await ask('Global policy.', text('OK'));
+    assert.equal((await ctx.penroDashboard.read(session.id)).usableWindow, 153600);
+    agent.model.select({ provider: 'offline', model: 'narrow' });
+    await ask('Model-specific policy.', text('OK'));
+    assert.equal((await ctx.penroDashboard.read(session.id)).usableWindow, 62000);
+  }, randomUUID(), false, { compaction: { thresholdRatio: .6, modelPolicies: [
+    { provider: 'offline', model: 'narrow', headroomTokens: 50000 },
+  ] } });
+  console.log('PASS global and model-specific DSH compaction budgets');
+
+  const id = randomUUID();
+  const isNotice = m => m.source?.kind === 'penro-loop' && m.source.form === 'notice' &&
+    !m.source.isReceipt && !m.source.isDeleted;
+  const options = { penro: { usableWindow: 40000 } };
+  await run('create', async ({ ctx, ask, model, session, command }) => {
+    model.inputTokens = 29900;
+    let triggers = 0;
+    for (let i = 0; i < 5; i++) {
+      const request = await ask(`old message ${i} ` + 'test word '.repeat(3200), text('short reply'));
+      assert.ok(request.filter(isNotice).length <= 1);
+      if (request.some(isNotice)) triggers++;
+      assert.equal(session.deriveMessages().some(isNotice), false);
+    }
+    assert.ok(triggers >= 2, 'Expected repeated high-pressure reminders');
+    assert.equal((await ctx.penroDashboard.read(id)).usableWindow, 40000);
+    assert.equal((await session.readEvents()).filter(e => e.type === 'user/message' && isNotice(e.data)).length, triggers);
+    model.inputTokens = 100;
+    await ask('Pressure falling.', text('OK'));
+    assert.equal((await ask('Low pressure.', text('OK'))).some(isNotice), false);
+    await command('/penro freeze');
+    model.inputTokens = 29900;
+    await ask('Frozen at high pressure.', text('OK'));
+    assert.equal((await ask('Still frozen.', text('OK'))).some(isNotice), false);
+  }, id, false, options);
+  await run('resume', async ({ session, ask }) => {
+    assert.equal(session.deriveMessages().some(isNotice), false);
+    assert.equal((await ask('Resume frozen.', text('OK'))).some(isNotice), false);
+  }, id, false, options);
+  console.log('PASS notice expiry, low pressure, freeze, immutable log and restart');
+}
+
 let saved;
 let groupId;
 let file;
 try {
+  await checkBridge();
   await run('create', checkPrograms, randomUUID(), true);
   console.log(`DSH ${manifest.version}, Electron ${process.versions.electron}, Node ${process.versions.node}, offline adapter`);
   await run('create', async ({ ctx, session, command, ask, model, drive }) => {
@@ -360,8 +431,6 @@ try {
     }, randomUUID());
     await run('create', async ({ ctx, session, ask }) => {
       await ask(evidence + ' old row'.repeat(500), text('Recorded.'));
-      // The next pre-step synchronizes completed history before a group is browsable.
-      await ask('Second task.', text('Recorded.'));
       const { items } = await browse(ctx, session.id, { kind: 'groups' });
       const start = items.find(g => g.text?.includes(evidence));
       assert.ok(start);

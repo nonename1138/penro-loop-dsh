@@ -58,3 +58,6 @@ The Strict Schema and Nullable interoperability changes adapt the public
 design from muzhi-xie/penro-loop v1.2.2 (PRs #40 and #41, contributors
 maxv2ang and Muzhi Xie). This candidate is not an upstream project release
 and does not imply endorsement by either project or DeepSeek.
+
+Local DSH compatibility candidate 1.2.1-dsh.2-candidate.2 updates the DSH
+bridge and its verification. See docs/MODIFICATIONS.md.
