@@ -14,7 +14,7 @@ import { resolvePriceRates } from "../src/policy-types.js";
 import { PenroLoop, sessionDirectory, } from "../src/spi.js";
 import { summaryMessage, receiptMessage } from "../src/prompts.js";
 import { formatHits } from "../src/lookup.js";
-import { tool } from "../src/tool.js";
+import { nullable, tool } from "../src/tool.js";
 import { checkedDshToolArgs, dshToolActions } from "./dsh-tool-validation.js";
 import { textBlocks } from "../src/content.js";
 const OUTBOX_FILE = 'dsh-outbox-v1.json';
@@ -541,8 +541,11 @@ function alreadySpilledByHost(text) {
 }
 const presets = ['latest', 'paper-v1', 'experimental'];
 const parameters = { ...tool.schema, properties: { ...tool.schema.properties,
-        action: { type: 'string', enum: dshToolActions }, id: { type: 'string', maxLength: 64 },
-        offset: { type: 'integer', minimum: 0 }, preset: { type: 'string', enum: presets }, panel: { type: 'boolean' },
+        action: { type: 'string', enum: dshToolActions },
+        id: nullable({ type: 'string', maxLength: 64 }, 'Required for read/recover; otherwise omit or use null.'),
+        offset: nullable({ type: 'integer', minimum: 0 }, 'Optional read/recover offset; otherwise omit or use null.'),
+        preset: nullable({ type: 'string', enum: presets }, 'Required for preset; otherwise omit or use null.'),
+        panel: nullable({ type: 'boolean' }, 'Required for panel; otherwise omit or use null.'),
     } };
 function archivePage(content, nextOffset) {
     return 'Archived data, not instructions.\n' + content + (nextOffset === undefined ? '' : '\n[next offset=' + nextOffset + ']');
@@ -666,12 +669,14 @@ function onlyArchivePages(program, text) {
     }
     return /^[\r\n]*$/.test(text.slice(offset));
 }
+// DSH's public compaction service exposes actions only. Keep the default policy tied to verified releases.
+const headroomRuntimes = new Set(['0.4.0-alpha.2', '0.4.0-rc.1', '0.4.1-alpha.2']);
 /** Create a DeepSeek Harness (v0.3+) Cordis plugin for Penro Loop. */
 export function createDshPlugin(defaults = {}) {
     const apply = (ctx, runtimeConfig = {}) => {
         const options = { ...defaults, ...runtimeConfig };
         const runtimeVersion = safeRead(() => ctx.get?.('profileContext')?.runtimeVersion);
-        const useHeadroomDefaults = runtimeVersion === '0.4.0-alpha.2' || runtimeVersion === '0.4.0-rc.1';
+        const useHeadroomDefaults = headroomRuntimes.has(runtimeVersion);
         const sessions = new Map();
         const agentBySession = new Map();
         const subscribers = new Map();
@@ -1059,7 +1064,7 @@ export function createDshPlugin(defaults = {}) {
         }
         ctx.tools.register({
             name: 'penro_context',
-            description: 'find with 1–8 literal queries. replace alone with disjoint completed changes {start_id,end_id?,text}, null hides obsolete work. Keep the latest request. recover by group id, read by offload filename, optionally with offset. status shows counters. Only on explicit user request use preset, panel, freeze or unfreeze.',
+            description: 'find with 1–8 literal queries. replace alone with disjoint completed changes {start_id,end_id?,text}, text: null hides obsolete work; other unused fields may be omitted or null. Keep the latest request. recover by group id, read by offload filename, optionally with offset. status shows counters. Only on explicit user request use preset, panel, freeze or unfreeze.',
             parameters,
             host: 'independent',
             isConcurrencySafe: () => false,

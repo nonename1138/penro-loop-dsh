@@ -26,7 +26,7 @@ test('model offload pages equal whole-file UTF-8 decoding without changing stric
     if(end<entire.length && /[\ud800-\udbff]/.test(entire[end-1])) end--;
     assert.equal(await get(offset),'Archived data, not instructions.\n'+entire.slice(start,end)+(end===entire.length?'':'\n[next offset='+end+']'));
   }
-  for(const offset of [entire.length+1,-1,1.5,NaN,null,'3',Number.MAX_SAFE_INTEGER]) await assert.rejects(get(offset),/Invalid offset/);
+  for(const offset of [entire.length+1,-1,1.5,NaN,'3',Number.MAX_SAFE_INTEGER]) await assert.rejects(get(offset),/Invalid offset/);
   const panel=browse(core,{kind:'offload',id:'t01.txt',offset:entire.length+1});
   assert.ok(panel.ok && panel.kind==='offload' && panel.offload.content==='');
   const status=JSON.parse((await tool.execute({action:'status'},{agent,callId:'status'})).text);

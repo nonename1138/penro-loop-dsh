@@ -18,6 +18,9 @@ test('personal DSH action grammar preserves its extended actions and detaches re
   const edit = valid[1], authorized = checkedDshToolArgs(edit);
   edit.changes![0].start_id = 'r000999';
   assert.deepEqual(authorized.changes,[{start_id:'r000001',end_id:'x000002',text:null}]);
+  assert.deepEqual(checkedDshToolArgs({action:'find',queries:['q'],changes:[],id:null,offset:null}), {action:'find',queries:['q']});
+  assert.deepEqual(checkedDshToolArgs({action:'replace',queries:null,changes:[{start_id:'r000001',end_id:null,text:null,correction:null,override:false}]}), {action:'replace',changes:[{start_id:'r000001',text:null}]});
+  assert.deepEqual(checkedDshToolArgs({action:'read',id:'t01.txt',offset:null}), {action:'read',id:'t01.txt'});
 });
 
 test('malformed DSH tool envelopes fail before consulting the host session or hydrating state', async () => {
@@ -29,7 +32,9 @@ test('malformed DSH tool envelopes fail before consulting the host session or hy
     null, [], {}, {action:'other'}, {action:'status',id:'r000001'}, {action:'freeze',queries:['help']},
     {action:'unfreeze',preset:'latest'}, {action:'panel',panel:'false'}, {action:'preset',preset:'unexpected'},
     {action:'find',queries:[]}, {action:'find',queries:['']}, {action:'find',queries:Array(9).fill('a')},
-    {action:'find',queries:['q'],changes:[]}, {action:'replace',changes:[]}, {action:'replace',changes:[null]},
+    {action:'find',queries:['q'],changes:[{start_id:'r000001',text:'x'}]}, {action:'replace',queries:['q'],changes:[{start_id:'r000001',text:'x'}]},
+    {action:'find',queries:null}, {action:'replace',changes:null}, {action:'status',unknown:null},
+    {action:'replace',changes:[]}, {action:'replace',changes:[null]},
     {action:'replace',changes:[{start_id:'r000001'}]}, {action:'replace',changes:[{start_id:'r000001',text:'ok',extra:0}]},
     {action:'replace',changes:[{start_id:'r000001',text:null}],id:'r000001'},
     {action:'recover',id:'missing'}, {action:'read',id:'not-an-offload'}, {action:'read',id:'t01.txt',offset:-1},

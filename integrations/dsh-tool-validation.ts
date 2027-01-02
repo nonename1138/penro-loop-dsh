@@ -2,11 +2,13 @@
 // Host tool calls need not pass through JSON-schema validation (notably nested
 // program calls). Validate a detached per-action envelope before opening any
 // session files. Host-dependent edit checks still belong to Runtime.
+import { isEmptyDirectionalField } from '../src/tool.ts';
 const fields = {
   find: ['queries'], replace: ['changes'], status: [], read: ['id', 'offset'],
   recover: ['id', 'offset'], preset: ['preset'], freeze: [], unfreeze: [], panel: ['panel'],
 } as const;
 export const dshToolActions = Object.keys(fields);
+const knownFields = new Set<string>(Object.values(fields).flat());
 type DshAction = keyof typeof fields;
 type Args = Record<string, unknown>;
 const object = (v: unknown): v is Args => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -19,7 +21,14 @@ export function checkedDshToolArgs(value: unknown) {
   if (!object(value) || !Object.hasOwn(value, 'action') ||
       typeof value.action !== 'string' || !Object.hasOwn(fields, value.action)) return bad('unknown action');
   const action = value.action as DshAction, allowed: readonly string[] = fields[action];
-  if (Object.keys(value).some(k => k !== 'action' && !allowed.includes(k)))
+  // Ignore only known, inactive placeholders. Nonempty competing fields and
+  // unknown keys (even null) still fail before touching the host session.
+  if (Object.keys(value).some(k => {
+    if (k === 'action' || allowed.includes(k)) return false;
+    if (!knownFields.has(k)) return true;
+    const v = value[k];
+    return k === 'queries' || k === 'changes' ? !isEmptyDirectionalField(v) : v !== null && v !== undefined;
+  }))
     return bad('unexpected field for ' + action + '; use only ' + ['action', ...allowed].join(', '));
   const input: Args = { action };
   for (const k of allowed) if (Object.hasOwn(value, k)) input[k] = value[k];
@@ -37,6 +46,12 @@ export function checkedDshToolArgs(value: unknown) {
       input.changes = Array.from(input.changes, raw => {
         if (!object(raw) || Object.keys(raw).some(k => !changeFields.includes(k))) return bad('invalid change fields');
         const ch = { ...raw };
+        // Null endpoint and null/false flags are omitted inputs, not edits.
+        // Required start_id and text (including text:null deletion) stay intact.
+        if (ch.end_id === null) delete ch.end_id;
+        for (const flag of ['override', 'correction']) {
+          if (ch[flag] === null || ch[flag] === false || ch[flag] === undefined) delete ch[flag];
+        }
         if (typeof ch.start_id !== 'string' || !ch.start_id ||
             (ch.end_id !== undefined && typeof ch.end_id !== 'string') ||
             (ch.text !== null && (typeof ch.text !== 'string' || !ch.text.trim())) ||
@@ -49,6 +64,7 @@ export function checkedDshToolArgs(value: unknown) {
       break;
     case 'read':
     case 'recover':
+      if (input.offset === null) delete input.offset;
       if (typeof input.id !== 'string' || !(action === 'recover'
         ? /^[rx]\d{6,16}$/ : /^t\d{2,16}\.(?:txt|jsonl?)$/).test(input.id))
         throw new TypeError(action === 'recover' ? 'Invalid group ID' : 'Invalid offload filename');

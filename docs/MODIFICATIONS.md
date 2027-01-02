@@ -1,3 +1,16 @@
+# Modification notice — local compatibility candidate v1.2.1-dsh.2-candidate.1
+
+Based on the exact independent release v1.2.1-dsh.1. This candidate adapts
+only strict-provider schema descriptions and nullable placeholder handling
+from upstream v1.2.2, PRs #40 and #41. It keeps the nine-action DSH envelope,
+two-action Pi envelope, existing range protections, archive evidence,
+compression and session recovery. Source edits are limited to src/tool.ts,
+src/archive.ts, integrations/dsh.ts, integrations/dsh-tool-validation.ts,
+integrations/pi.ts, and relevant regression tests. Type declarations and
+dist are rebuilt. Dependencies and engine/host version bounds are unchanged.
+No complete upstream snapshot, diagnostic split or unrelated changes are imported.
+Not a release by either upstream project.
+
 # Modification notice — independent DSH Desktop edition v1.2.1-dsh.1
 
 This local build extends v1.2.0 for DSH 0.4.1-alpha.2. Changes cover the host version selector, budget field description, manifests, verification and installation notes. The core and the Pi adapter are unchanged.

@@ -242,16 +242,27 @@ export function replaceRanges(core, prefix, changes, callId, measure, preset = r
         throw Error('Run replace alone.');
     const latest = groups.findLast((g) => g.messages?.some((m) => m.role === 'user' && !isReceiptContent(m.content)));
     const seen = new Set();
-    const fields = ['start_id', 'end_id', 'text'];
-    if (preset === 'experimental')
-        fields.push('correction', 'override');
+    const fields = ['start_id', 'end_id', 'text', 'correction', 'override'];
     const validated = changes.map((change) => {
-        if (!change ||
-            Object.keys(change).some((k) => !fields.includes(k)) ||
-            ![change.start_id, change.end_id === undefined ? change.start_id : change.end_id].every((id) => typeof id === 'string' && /^[rx]\d{6,}$/.test(id)))
+        if (!change || typeof change !== 'object' || Array.isArray(change) ||
+            !Object.hasOwn(change, 'start_id') || !Object.hasOwn(change, 'text') ||
+            Object.keys(change).some((k) => !fields.includes(k)))
             throw Error('Invalid range');
-        const end = change.end_id ?? change.start_id;
-        const chosen = selectRange(ids, change.start_id, end).map((id) => byId.get(id));
+        const start = change.start_id;
+        const end = (Object.hasOwn(change, 'end_id') ? change.end_id : undefined) ?? start;
+        if (![start, end].every((id) => typeof id === 'string' && /^[rx]\d{6,}$/.test(id)))
+            throw Error('Invalid range');
+        // Null/false experimental placeholders never activate a mode. A true flag
+        // still requires experimental, and every other value remains invalid.
+        const correctionValue = Object.hasOwn(change, 'correction') ? change.correction : undefined;
+        const overrideValue = Object.hasOwn(change, 'override') ? change.override : undefined;
+        if ([correctionValue, overrideValue].some((v) => v !== undefined && v !== null && typeof v !== 'boolean'))
+            throw Error('Expected boolean correction or override');
+        const correction = correctionValue === true;
+        const override = overrideValue === true;
+        if (preset !== 'experimental' && (correction || override))
+            throw Error('Invalid range');
+        const chosen = selectRange(ids, start, end).map((id) => byId.get(id));
         for (const group of chosen) {
             if (!group.complete || seen.has(group.id))
                 throw Error('Overlapping or incomplete groups');
@@ -262,14 +273,10 @@ export function replaceRanges(core, prefix, changes, callId, measure, preset = r
         if (change.text !== null &&
             (typeof change.text !== 'string' || !change.text.trim() || /<\/?penro_directory\b/.test(change.text)))
             throw Error('Supply nonempty plain summary text or null');
-        const correction = preset === 'experimental' && Object.hasOwn(change, 'correction') ? change.correction : undefined;
-        const override = preset === 'experimental' && Object.hasOwn(change, 'override') ? change.override : undefined;
-        if ([correction, override].some((v) => v !== undefined && typeof v !== 'boolean'))
-            throw Error('Expected boolean correction or override');
         if ((correction || override) &&
             (chosen.length !== 1 || chosen[0].text === undefined || change.text === null || (correction && override)))
             throw Error('Choose one correction mode for a single summary');
-        return { chosen, text: change.text, correction, override, base: { start_id: change.start_id, end_id: end } };
+        return { chosen, text: change.text, correction, override, base: { start_id: start, end_id: end } };
     });
     if (preset === 'experimental' && validated.some((v) => v.correction)) {
         if (validated.length !== 1)

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1-dsh.2-candidate.1] — local Strict Schema / Nullable compatibility candidate
+
+- Adapt the nullable tool schema and empty directional placeholders from upstream v1.2.2 to this edition's existing nine-action DSH tool and two-action Pi tool.
+- Accept nullable range endpoints and neutral correction/override flags; keep null text deletion, substantive argument validation, and existing compression, archive, recovery, budget and host operations.
+- No other upstream refactor. Independent candidate; not an official release from either project.
+
 ## [1.2.1-dsh.1] — DSH 0.4.1-alpha.2 compatibility
 
 - Use the existing headroom calculation on DSH 0.4.1-alpha.2. Preserve explicit budgets, older host defaults, archive formats and compression policies.

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { PenroLoop, renderMessages, sessionDirectory, } from "../src/spi.js";
 import { summaryMessage, receiptMessage, withContextInstructions } from "../src/prompts.js";
 import { formatHits } from "../src/lookup.js";
-import { tool } from "../src/tool.js";
+import { isEmptyDirectionalField, tool } from "../src/tool.js";
 import { estimateTextTokens } from "../src/measure.js";
 function blocks(m) {
     return Array.isArray(m.content) ? m.content : [];
@@ -428,24 +428,33 @@ export function createPiExtension(options = {}) {
             parameters: tool.schema,
             executionMode: 'sequential',
             async execute(callId, args, _signal, _update, ctx) {
-                if (!args || Object.keys(args).some((key) => !['action', 'queries', 'changes'].includes(key)))
+                if (!args || typeof args !== 'object' || Array.isArray(args) || !Object.hasOwn(args, 'action') ||
+                    Object.keys(args).some((key) => !['action', 'queries', 'changes'].includes(key)))
+                    throw Error('Invalid penro_context arguments');
+                const direction = args.action;
+                if (direction !== 'find' && direction !== 'replace')
+                    throw Error('Invalid penro_context action');
+                const unused = direction === 'find' ? 'changes' : 'queries';
+                if (!isEmptyDirectionalField(Object.hasOwn(args, unused) ? args[unused] : undefined))
+                    throw Error('Invalid penro_context arguments');
+                const needed = direction === 'find' ? 'queries' : 'changes';
+                const payload = Object.hasOwn(args, needed) ? args[needed] : undefined;
+                if (isEmptyDirectionalField(payload))
                     throw Error('Invalid penro_context arguments');
                 const core = coreFor(ctx), messages = projection(ctx);
                 if (messages)
                     exchange(messages, core, ctx);
-                if (args.action === 'find' && !('changes' in args)) {
+                if (direction === 'find') {
                     const self = core.view().find((n) => n.messages?.some((m) => m.calls?.includes(callId)));
-                    const text = `self_id: ${self?.id ?? 'unavailable'}\n${formatHits(core.find(args.queries)) || 'No matching current groups.'}`;
+                    const text = `self_id: ${self?.id ?? 'unavailable'}\n${formatHits(core.find(payload)) || 'No matching current groups.'}`;
                     return {
                         content: [{ type: 'text', text }],
                         details: { status: 'context_lookup', self_id: self?.id },
                     };
                 }
-                if (args.action !== 'replace' || 'queries' in args)
-                    throw Error('Invalid penro_context action');
-                const result = core.replace(args.changes, callId);
+                const result = core.replace(payload, callId);
                 noticeKind = '';
-                const isCorrection = core.preset === 'experimental' && Object.hasOwn(args.changes[0], 'correction') && args.changes[0].correction;
+                const isCorrection = core.preset === 'experimental' && Object.hasOwn(payload[0], 'correction') && payload[0].correction === true;
                 action = isCorrection ? 'Correction' : result.receipt.replace(/\s+/g, ' ').slice(0, 40);
                 refresh(ctx, core);
                 return {

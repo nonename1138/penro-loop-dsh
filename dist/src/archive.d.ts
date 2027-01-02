@@ -7,10 +7,10 @@ import type { Runtime } from './runtime.ts';
 export declare function bindArchive(root: string, workspace: string, link?: boolean): string;
 export type Replacement = {
     start_id: string;
-    end_id?: string;
+    end_id?: string | null;
     text: string | null;
-    override?: boolean;
-    correction?: boolean;
+    override?: boolean | null;
+    correction?: boolean | null;
 };
 /** Rebind a selected summary to this archive rather than returning its parent paths. */
 export declare function localizeEvidence(core: Runtime, prefix: string, groups: Group[]): Group[];

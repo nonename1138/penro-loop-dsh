@@ -52,3 +52,9 @@ Not a release by either upstream, Pi or DeepSeek.
 
 Local DSH compatibility build 1.2.1-dsh.1 is based on the independent
 v1.2.0 release (f63a60a). See docs/MODIFICATIONS.md for the changes.
+
+Local compatibility candidate 1.2.1-dsh.2-candidate.1 is based on v1.2.1-dsh.1.
+The Strict Schema and Nullable interoperability changes adapt the public
+design from muzhi-xie/penro-loop v1.2.2 (PRs #40 and #41, contributors
+maxv2ang and Muzhi Xie). This candidate is not an upstream project release
+and does not imply endorsement by either project or DeepSeek.

@@ -24,7 +24,7 @@ import {
 } from '../src/spi.ts';
 import { summaryMessage, receiptMessage } from '../src/prompts.ts';
 import { formatHits } from '../src/lookup.ts';
-import { tool } from '../src/tool.ts';
+import { nullable, tool } from '../src/tool.ts';
 import { checkedDshToolArgs, dshToolActions } from './dsh-tool-validation.ts';
 import { textBlocks } from '../src/content.ts';
 
@@ -626,8 +626,11 @@ function alreadySpilledByHost(text: string): boolean {
 
 const presets = ['latest', 'paper-v1', 'experimental'];
 const parameters = { ...tool.schema, properties: { ...tool.schema.properties,
-  action: { type: 'string', enum: dshToolActions }, id: { type: 'string', maxLength: 64 },
-  offset: { type: 'integer', minimum: 0 }, preset: { type: 'string', enum: presets }, panel: { type: 'boolean' },
+  action: { type: 'string', enum: dshToolActions },
+  id: nullable({ type: 'string', maxLength: 64 }, 'Required for read/recover; otherwise omit or use null.'),
+  offset: nullable({ type: 'integer', minimum: 0 }, 'Optional read/recover offset; otherwise omit or use null.'),
+  preset: nullable({ type: 'string', enum: presets }, 'Required for preset; otherwise omit or use null.'),
+  panel: nullable({ type: 'boolean' }, 'Required for panel; otherwise omit or use null.'),
 } };
 
 function archivePage(content: string, nextOffset?: number) {
@@ -1080,7 +1083,7 @@ export function createDshPlugin(defaults: DshOptions = {}) {
 
     ctx.tools.register({
       name: 'penro_context',
-      description: 'find with 1–8 literal queries. replace alone with disjoint completed changes {start_id,end_id?,text}, null hides obsolete work. Keep the latest request. recover by group id, read by offload filename, optionally with offset. status shows counters. Only on explicit user request use preset, panel, freeze or unfreeze.',
+      description: 'find with 1–8 literal queries. replace alone with disjoint completed changes {start_id,end_id?,text}, text: null hides obsolete work; other unused fields may be omitted or null. Keep the latest request. recover by group id, read by offload filename, optionally with offset. status shows counters. Only on explicit user request use preset, panel, freeze or unfreeze.',
       parameters,
       host: 'independent',
       isConcurrencySafe: () => false,
