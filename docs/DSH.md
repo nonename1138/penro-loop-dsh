@@ -41,9 +41,11 @@ Penro 按实际用量、缓存成本、重读和预计后续工作计算整理�
 
 ## 安装与验证
 
-本补丁仅提供离线候选包，不会替你更新现有安装。升级前先停写并备份。迁移时把交付包中的 `penro-loop` 文件夹完整解压到长期保留的本地目录，在同版本 DSH 中安装这个本地插件目录。若 DSH 建立本地链接，请保留该目录。无需升级宿主。相同包名的其他分支应先核对来源和档案位置，避免混装。
+升级前请先停写，备份会话、配置及 Penro 档案。将交付的 `.tar.gz` 放在长期保留的位置，在 DSH「插件 → 添加插件 → 安装第三方插件」中填入完整绝对路径，无需解压。相同包名的其他分支应先核对来源和档案位置，避免混装。
 
-开发验证使用 Node.js 22.18 以上版本和 Python 3.10 以上版本。源码目录中执行 `npm ci --ignore-scripts`、`npm run build`、`npm run typecheck`、`npm test`、`npm run verify:paper` 和 `npm run verify:latest`。仓库自带的 `npm run verify:desktop` 仅接受 **0.4.0-alpha.1 Electron Desktop** 的验证环境，用脚本模型响应检查工具、重启、分叉及压缩；不要把这个检查入口的限制误作插件仅支持 alpha.1。新版宿主阈值不同，不能直接把 alpha.1 的固定输入重放预期套到 alpha.2/rc.1。
+开发验证使用 Node.js 22.18 以上版本和 Python 3.10 以上版本。源码目录中执行 `npm ci --ignore-scripts`、`npm run build`、`npm run typecheck`、`npm test`、`npm run verify:paper` 和 `npm run verify:latest`。`npm run verify:desktop` 可在 DSH `0.4.0-alpha.1` 或 `0.4.1-alpha.2` 的 Electron 环境运行，使用合成会话和脚本模型响应验证工具、重启、分叉与压缩。
+
+DSH `0.4.1-alpha.2` 默认按模型窗口的 90% 和窗口减 32,768 两者中的较小值向下取整。以 131,072 为例，Penro 的输入预算为 98,304。若结果不为正，沿用原先的可用空间回退。该值依据宿主默认参数估算。自定义了宿主压缩策略时，可在插件设置中手动指定「可用窗口上限」。
 
 **Message identity on recorded DSH events** (including legacy events; see the manifest for installable host releases). The host may commit two messages with the
 same message ID, even with identical text. Penro keeps the first legacy ID

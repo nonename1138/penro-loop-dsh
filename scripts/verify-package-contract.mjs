@@ -44,7 +44,8 @@ try {
   assert.equal(manifest.private, true, 'do not accidentally publish this as upstream');
   assert.ok(Array.isArray(manifest.bundleDependencies) && manifest.bundleDependencies.includes('js-tiktoken'));
   assert.deepEqual(manifest.engines.dsh.split('||').map(x => x.trim()).sort(),
-    ['0.4.0-alpha.1', '0.4.0-alpha.2', '0.4.0-rc.1'], 'update compatibility expectations only after qualifying new hosts');
+    ['0.4.0-alpha.1', '0.4.0-alpha.2', '0.4.0-rc.1', '0.4.1-alpha.2'],
+    'update compatibility expectations only after qualifying new hosts');
 
   function contained(entry) {
     const file = realpathSync(resolve(root, entry));

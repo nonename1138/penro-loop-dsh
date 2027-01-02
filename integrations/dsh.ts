@@ -736,12 +736,15 @@ function onlyArchivePages(program: Program | undefined, text: string) {
   return /^[\r\n]*$/.test(text.slice(offset));
 }
 
+// DSH's public compaction service exposes actions only. Keep the default policy tied to verified releases.
+const headroomRuntimes = new Set(['0.4.0-alpha.2', '0.4.0-rc.1', '0.4.1-alpha.2']);
+
 /** Create a DeepSeek Harness (v0.3+) Cordis plugin for Penro Loop. */
 export function createDshPlugin(defaults: DshOptions = {}) {
   const apply = (ctx: Host, runtimeConfig: DshOptions = {}) => {
     const options: DshOptions = { ...defaults, ...runtimeConfig };
     const runtimeVersion = safeRead(() => ctx.get?.('profileContext')?.runtimeVersion);
-    const useHeadroomDefaults = runtimeVersion === '0.4.0-alpha.2' || runtimeVersion === '0.4.0-rc.1';
+    const useHeadroomDefaults = headroomRuntimes.has(runtimeVersion);
     const sessions = new Map<string, SessionState>();
     const agentBySession = new Map<string, Host>();
     const subscribers = new Map<string, Set<() => void>>();

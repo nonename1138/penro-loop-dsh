@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.1-dsh.1] — DSH 0.4.1-alpha.2 compatibility
+
+- Use the existing headroom calculation on DSH 0.4.1-alpha.2. Preserve explicit budgets, older host defaults, archive formats and compression policies.
+- Exercise model switching, repeated append vetoes and recovery in the offline Desktop check.
+
 ## [1.2.0] — independent DSH Desktop edition
 
 This release names the frozen independent 1.1.0-dsh.7 build as 1.2.0. It is not the upstream Penro Loop project's release. See [comparison and limitations](docs/comparison-v1.2.0.md). The DSH cumulative cost panel may reprice historical requests after model changes or restart; its totals are not reliable bills. No unverified runtime fixes are included.

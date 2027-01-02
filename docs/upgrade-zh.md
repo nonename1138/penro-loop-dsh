@@ -3,11 +3,11 @@
 ## 先核对包和宿主
 - 本增强版来自 [个人版 f9bea15](https://github.com/nonename1138/penro-loop-dsh/commit/f9bea15)，有选择地借鉴 [上游 9cff6bd](https://github.com/muzhi-xie/penro-loop/commit/9cff6bd)。两者都叫 `penro-loop`，不要在同一 profile 叠装。
 - 早期评测测的是个人版 `1.1.0-dsh.4`，不是这次候选包的现测数据。不要按 GitHub About 旧文字或 npm 同名包判断所安装的版本。
-- 打开解压目录里的 `package.json`，确认 `version` 为交付的个人版版本。宿主必须匹配 `engines.dsh` 明列的版本（当前为 `0.4.0-alpha.1`、`0.4.0-alpha.2`、`0.4.0-rc.1`）；准入并不表示三种宿主都在本次实机验过。拒绝安装时不要绕过检查。
+- 交付包版本为 `1.2.1-dsh.1`。本次在 DSH `0.4.1-alpha.2` 上验收，保留原有 `0.4.0-alpha.1`、`0.4.0-alpha.2`、`0.4.0-rc.1` 准入范围。拒绝安装时请核对 `engines.dsh` 与实际宿主版本。
 
 ## 安装和一分钟冒烟
 1. 退出正在写入的会话，等待待同步操作结束，停用旧插件并关闭所有相关宿主进程。备份原插件、完整应用会话数据以及 Penro 存储目录；如自定义过路径，备份实际位置。包含原文与工具输出的备份不要上传。
-2. **DSH 安装用离线包，非源码或补丁。** 在空目录完整解开即用 ZIP（或开发者 npm pack 生成的 TGZ），选择直接含 `package.json`、`cordis.patch.yml`、`dist/`、`node_modules/` 的目录做本地插件。不要在旧插件目录上混合解压。若 DSH 本地安装使用链接，请保留解压目录。
+2. 在 DSH「插件 → 添加插件 → 安装第三方插件」中填入 `penro-loop-1.2.1-dsh.1.tar.gz` 的完整绝对路径。保留被引用的安装包，无需解压。按提示重载后，在已安装列表核对 `penro-loop` 的版本和启用状态。
 3. 在临时新会话验证 `/penro status`，以及 `/penro freeze`、`/penro unfreeze`。建议先仅用无隐私样例验证 find、replace、当前问题保留和 recover 原文，再继续原会话。冻结只暂停 Penro 的新动作，不还原已提交摘要。
 4. **Pi 与 DSH 是不同入口。** Pi 选择已解压个人版的本地包路径；DSH 使用本地插件安装。不要用上游 npm 命令代替个人版安装。源码开发需要安装锁定依赖并编译，离线发布包运行不应再下载分词器。
 

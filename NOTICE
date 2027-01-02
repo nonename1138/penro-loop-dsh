@@ -49,3 +49,6 @@ based on nonename1138/penro-loop-dsh
 (f9bea15) and selected public design changes from muzhi-xie/penro-loop
 (9cff6bd, version 1.2.1). See CHANGELOG.md and docs/MODIFICATIONS.md for the modifications.
 Not a release by either upstream, Pi or DeepSeek.
+
+Local DSH compatibility build 1.2.1-dsh.1 is based on the independent
+v1.2.0 release (f63a60a). See docs/MODIFICATIONS.md for the changes.
